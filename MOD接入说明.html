@@ -170,6 +170,7 @@ pre{font-size:9pt;line-height:1.45}
 .aim{font-size:12pt}
 a{color:var(--green);text-decoration:none}*{print-color-adjust:exact}
 }
+@media screen{.mast{position:fixed;inset:0 0 auto}body{padding-top:var(--head)}}.language{color:var(--green)!important;white-space:nowrap}.commands a{white-space:nowrap}@media(max-width:520px){.debug{display:none}}@media(max-width:360px){.brand svg{display:none}.commands{gap:8px}.mast .wrap{padding:0 8px}}
 </style>
 </head>
 <body>
@@ -178,7 +179,7 @@ a{color:var(--green);text-decoration:none}*{print-color-adjust:exact}
 <div class="wrap">
 <button type="button" id="menu" aria-controls="rail" aria-expanded="false" aria-label="展开目录"><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path stroke="currentColor" stroke-width="2" d="M3 6h18M3 12h18M3 18h18"/></svg></button>
 <a class="brand" href="#top"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#086354"/><path fill="#fff" d="M6 24V8h4.2L21 18.8V8h5v16h-4.2L11 13.2V24z"/><path fill="#f3bf69" d="M21 3h5v4h-5z"/></svg><strong>NexGen</strong><span>MOD 接入手册</span></a>
-<div class="commands"><a href="#lookup">按国家查表</a><a class="debug" href="#17-按现象排查">排错</a><button type="button" id="print">打印</button></div>
+<div class="commands"><a class="language" lang="en" hreflang="en" href="ModdingGuide.html">English</a><a href="#lookup">按国家查表</a><a class="debug" href="#17-按现象排查">排错</a><button type="button" id="print">打印</button></div>
 </div>
 </header>
 <div class="wrap contents">
@@ -1491,6 +1492,29 @@ $$('.copy').forEach(btn=>btn.onclick=async()=>{
  }
  btn.textContent=ok?'已复制':'请手动复制';setTimeout(()=>btn.textContent='复制',1600);
 });
+// Keep the current chapter or workbook lookup when switching languages.
+const altGuide = document.querySelector('.language');
+const altFile = altGuide.getAttribute('href');
+const altChapters = ["choose-a-starting-point","01-test-copy","02-game-files-and-lobby","03-rules-for-the-ai","04-country-and-unit-ids","05-workbook-selection","06-opening-build","07-base-development-and-mining","08-unit-production","09-combat-roles","10-defenses-and-superweapons","11-special-missions","12-difficulty-and-special-mechanics","13-a-new-country","14-match-verification","15-rules-package","16-multiplayer-release","17-troubleshooting"];
+const params = new URLSearchParams(location.search);
+if (registry.some(([,id])=>id===params.get('country')) && ['Easy','Normal','Hard'].includes(params.get('level'))) {
+ country.value=String(registry.findIndex(([,id])=>id===params.get('country')));
+ level.value=params.get('level');
+ choose();
+}
+function updateLanguageLink(){
+ const box=$('#lookup').getBoundingClientRect();
+ const viewingLookup=box.top<160 && box.bottom>125;
+ const anchor=viewingLookup?'lookup':(all[1].getBoundingClientRect().top<127?altChapters[last]:'top');
+ const selection=(viewingLookup||country.value!=='6'||level.value!=='Normal')?'?country='+encodeURIComponent(registry[country.value][1])+'&level='+level.value:'';
+ altGuide.setAttribute('href',altFile+selection+'#'+anchor);
+}
+let pending=0;
+updateLanguageLink();
+window.addEventListener('scroll',()=>{if(!pending)pending=requestAnimationFrame(()=>{pending=0;updateLanguageLink()})},{passive:true});
+window.addEventListener('resize',updateLanguageLink);
+country.addEventListener('change',updateLanguageLink);
+level.addEventListener('change',updateLanguageLink);
 </script>
 </body>
 </html>

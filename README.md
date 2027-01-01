@@ -1,5 +1,7 @@
 # NexGen
 
+**简体中文** · [English](README.en.md)
+
 **The Next Generation of Red Alert 2 AI**
 
 NexGen 是为《红色警戒 2：尤里的复仇》及其 MOD 开发的规则型 AI 框架。你可以在表格里给不同国家安排开局、发展和生产，再指定每种单位的打法、编队与特殊任务。

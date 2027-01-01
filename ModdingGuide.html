@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>NexGen modding guide · First match to multiplayer release</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#192d37;--mute:#526572;--line:#dce5e6;--green:#076352;--light:#ecf6f1;--wall:#f6f8f8;--head:68px;--left:251px;--mono:Consolas,"Cascadia Mono","Microsoft YaHei",monospace}
+html{scroll-padding-top:calc(var(--head) + 18px);-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.91 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;padding:0;border:none;background:none}
+a{color:var(--green);text-underline-offset:3px;text-decoration-color:#8dbfb4;overflow-wrap:anywhere}
+a:hover{color:#0c493f;text-decoration-color:currentColor}
+:focus-visible{outline:3px solid #42a690;outline-offset:3px;border-radius:3px}
+.skip{position:absolute;left:10px;top:-60px;background:white;z-index:98}.skip:focus{top:10px}
+.wrap{max-width:1290px;margin:auto;padding:0 34px}
+.mast{position:sticky;top:0;z-index:15;background:#fff;border-bottom:1px solid var(--line);height:var(--head)}
+.mast .wrap,.brand,.commands,#menu{display:flex;align-items:center}
+.mast .wrap{height:100%}
+.brand,.commands a,.index,.status,#hits a{color:var(--ink);text-decoration:none}
+.brand{gap:11px;white-space:nowrap;line-height:1}
+.brand strong{font:700 22px/1 "Segoe UI",Arial,sans-serif;letter-spacing:-.9px}
+.brand span{border-left:1px solid #b8c7ca;padding-left:16px;margin-left:5px;font-size:15px;color:#415461;font-weight:600}
+.commands{margin-left:auto;gap:24px;font-size:14px;font-weight:600;line-height:1.4}
+.commands a:first-child{color:var(--green)}
+.commands a:hover,.commands button:hover{color:var(--green);text-decoration:underline}
+.commands button{border:1px solid #ccd9d9;border-radius:6px;padding:6px 15px}
+.contents{display:grid;grid-template-columns:var(--left) minmax(0,1fr);column-gap:clamp(36px,5.5vw,84px)}
+#menu,#shade{display:none}
+#rail{position:sticky;align-self:start;top:var(--head);height:calc(100vh - var(--head));height:calc(100dvh - var(--head));overflow-y:auto;scrollbar-width:thin;padding:26px 21px 24px 0;border-right:1px solid var(--line);overscroll-behavior:contain}
+.searchbox{display:flex;align-items:center;gap:7px;padding:7px 9px;background:var(--wall);border-radius:7px;color:var(--mute);border:1px solid var(--line)}
+.searchbox input{border:0;width:100%;outline:none;color:var(--ink);font-size:14px;line-height:1.55;min-width:0;background:transparent}
+.searchbox input::placeholder{color:#667982}
+.searchbox:focus-within{outline:2px solid var(--green)}
+.group{margin:19px 0 6px;padding-left:10px;letter-spacing:1.2px;font-size:12px;font-weight:600;color:#627582}
+.index{display:flex;align-items:baseline;margin:2px 0;padding:6px 10px;gap:13px;font-weight:500;font-size:14px;line-height:1.55;border-radius:6px}
+.index em{font:13px/1.5 var(--mono);color:#70838a}
+.index:hover,#hits a:hover{background:var(--wall)}
+.index[aria-current="location"]{background:#e5f2ec;color:var(--green);font-weight:700}
+.index[aria-current="location"] em{color:var(--green);font-weight:700}
+.status{margin:22px 6px 0;display:grid;grid-template-columns:1fr auto;border-top:1px solid var(--line);padding-top:13px;color:var(--mute);font-size:13px}
+.status b{font-weight:600;color:var(--green)}
+progress{margin-top:6px;grid-column:1/-1;width:100%;height:5px;accent-color:var(--green);border-radius:5px;overflow:hidden;background:#ecf2ef;border:0}
+progress::-webkit-progress-bar{background:#ecf2ef}progress::-webkit-progress-value{background:var(--green)}
+#hits{font-size:13px;margin-top:14px;color:var(--mute)}
+#hits a{display:block;padding:10px 5px;border-bottom:1px solid var(--line);line-height:1.65;overflow-wrap:anywhere}
+#hits a strong{display:block;font-size:14px;color:var(--green);margin-bottom:3px}
+#hits a span{font-size:12px}
+mark{background:#ffe7a7;border-radius:2px}
+main{min-width:0;max-width:890px;padding:43px 0 66px}
+article{overflow-wrap:anywhere}
+h1,h2,h3{font-weight:700;text-wrap:pretty;line-height:1.4;color:#132a33}
+h1{font-size:clamp(30px,3.2vw,42px);letter-spacing:-.7px;margin:10px 0 12px}
+.kicker{font:600 14px "Segoe UI",sans-serif;color:#677a7f;display:flex;align-items:center;gap:14px}
+.kicker span{color:var(--green);display:flex;align-items:center;gap:9px}
+.kicker span:before{content:'';width:21px;height:3px;background:var(--green)}
+p{margin:12px 0}
+.intro p:nth-child(3){color:var(--mute);font-size:15px;margin:0 0 24px}
+.aim{font-size:17px;margin:0 0 12px}
+.aim strong{color:var(--green)}
+h2{font-size:26px;margin:0 0 18px;display:flex;gap:14px;align-items:baseline}
+section:not(:first-child){margin-top:49px;border-top:1px solid var(--line);padding-top:30px}
+section[data-num="0"]{margin-top:30px;padding-top:24px}
+section[data-num="0"] h2{font-size:21px;margin-bottom:12px}
+.number{font:600 19px var(--mono);color:var(--green)}
+h3{font-size:20px;margin:30px 0 11px}
+b,strong{font-weight:650}
+li{margin:9px 0;padding-left:.18em}
+ul,ol{padding-left:1.45em;margin:12px 0}
+li::marker{color:var(--green);font-weight:bold}
+.callout{padding:14px 18px;border-left:3px solid var(--green);background:var(--light);border-radius:0 6px 6px 0;margin:21px 0;font-size:15px}
+.note{background:#fff7e8;border-color:#c68735;color:#523715}
+.note code{background:#f8ead6;color:#663a0b}
+.good strong{color:var(--green)}
+code{font: .96em/1.53 var(--mono);background:#eff3f5;color:#1e4858;border-radius:4px;padding:1px 4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.grid{margin:16px 0 20px;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:15px;line-height:1.7}
+td,th{padding:11px 14px;vertical-align:top;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+th{background:#edf3f3;font-weight:650;color:#314950}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:nth-child(even){background:#fafcfc}
+td:first-child{font-weight:560;color:#263c45}
+td code{font-size:.96em}
+.grid:not(.wide) td:first-child{min-width:125px;max-width:290px}
+.grid:not(.wide) td:nth-child(2){min-width:145px}
+section[data-num="0"] td:first-child{width:28%}
+section[data-num="0"] td:nth-child(2){width:39%}
+section[data-num="0"] td{padding-top:12px;padding-bottom:12px}
+section[data-num="13"] td:first-child{min-width:50px;color:var(--green);text-align:center}
+section[data-num="13"] td:last-child{width:31%}
+section[data-num="17"] td:first-child{width:24%}
+section[data-num="17"] td:nth-child(2){width:34%}
+.grid.wide td,.grid.wide th{padding:10px 9px;font-size:14px}
+.grid.wide th{font-size:13px}
+.grid.wide table{table-layout:auto}
+.snippet{position:relative;background:#162e37;color:#f3f8f9;border:1px solid #132830;border-radius:8px;margin:17px 0}
+.cap{display:flex;align-items:center;justify-content:space-between;padding:8px 18px;font:600 13px/1.7 "Segoe UI","Microsoft YaHei UI",sans-serif;color:#acd4ca;border-bottom:1px solid #37515b}
+.copy,.done button{font-weight:500;color:inherit;padding:2px 10px;line-height:1.65;border:1px solid #62808a;border-radius:5px}
+.copy:hover{background:#2a4b53;color:#fff}
+pre{margin:0;padding:16px 19px 18px;font:14.5px/1.7 var(--mono);white-space:pre-wrap;tab-size:4;overflow-wrap:anywhere}
+pre code{padding:0;color:inherit;background:none;font:inherit}
+.lookup{border-radius:12px;background:#f4faf7;padding:22px;border:1px solid #bfd9ce;margin:22px 0}
+.findhead{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.findhead h3{margin:0;color:var(--green)}
+.findhead small{font-size:12px;color:var(--mute)}
+.lookup p{font-size:14px;color:var(--mute);margin:6px 0 10px}
+.filters{display:flex;flex-wrap:wrap;gap:15px;margin:12px 0 14px}
+.filters label{flex:1 1 160px;color:#3c5a57;font-size:13px;font-weight:600}
+select{display:block;background:white;border:1px solid #b3cac0;color:var(--ink);font-size:15px;margin-top:3px;border-radius:6px;width:100%;padding:8px;min-height:40px;cursor:pointer}
+#result .grid{background:white;margin:8px 0}
+#result td:first-child{min-width:72px}
+#result td:nth-child(2){width:43%}
+#result td,#result th{padding:8px 11px;font-size:14px}
+#result .what{font-size:15px;color:var(--green);font-weight:620}
+.done{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;font-size:14px;color:var(--green);font-weight:600}
+.done button{border-color:var(--line);font-size:13px}
+ul.tasks{list-style:none;padding:0}
+.tasks li{padding:0}
+.tasks label{display:flex;align-items:flex-start;cursor:pointer;gap:11px}
+.tasks input{flex:none;accent-color:var(--green);width:18px;height:18px;margin:6px 0 0}
+.tasks input:checked+span{color:#476e61}
+footer{margin-top:40px;display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:20px 0;font-size:14px}
+.found{animation:light 1.8s ease-out}
+@keyframes light{0%,25%{background-color:#ffedb7}100%{background-color:transparent}}
+@media(max-width:1100px){:root{--left:224px}.wrap{padding:0 24px}.contents{column-gap:32px}#rail{padding-right:12px}.index{gap:10px}th,td{padding:10px}.grid.wide th,.grid.wide td{padding:9px 7px}main{padding-top:34px}}
+@media(max-width:955px){
+:root{--head:58px}#menu{display:flex;padding:4px;margin-right:11px}
+#rail{display:none;position:fixed;top:var(--head);left:0;padding:18px 22px 40px;width:min(325px,88vw);background:white;z-index:14}
+.open #rail{display:block}.open #shade{display:block;position:fixed;inset:var(--head) 0 0;background:#18363f60;z-index:12}.open{overflow:hidden}
+.contents{display:block}.index{font-size:15px}.wrap{padding:0 24px}main{margin:0 auto}.commands{gap:17px}}
+@media(max-width:680px){
+body{font-size:15.5px;line-height:1.86}
+.wrap{padding:0 17px}.mast .wrap{padding:0 12px}.brand{gap:7px}.brand strong{font-size:19px}.brand svg{width:27px;height:27px}.brand span,#print{display:none}#menu{margin-right:6px}.commands{gap:12px;font-size:13px}
+main{padding:27px 0 30px}.kicker{font-size:13px}
+h1{font-size:28px}h2{font-size:22px;gap:10px}h3{font-size:18px}.number{font-size:17px}.aim{font-size:16px}
+.intro p:nth-child(3){font-size:14px;margin-bottom:18px}
+section:not(:first-child){margin-top:29px;padding-top:23px}
+.grid table,.grid tbody,.grid tr,.grid td{display:block;width:100%!important;max-width:none!important;min-width:0!important}
+.grid thead{display:none}
+.grid tr{padding:12px;border-top:1px solid var(--line)}
+.grid tbody tr:first-child{border-top:0}
+.grid tr td,.grid.wide tr td,#result .grid td,section[data-num] .grid tr td{font-size:14px;display:grid;grid-template-columns:27% minmax(0,1fr);align-items:baseline;gap:10px;padding:3px 0;border:0;text-align:left}
+.grid td:before{content:attr(data-key);font-size:12px;color:var(--mute);font-weight:570}
+.grid tr td code,.grid tr td a,.grid tr td strong{display:inline}
+.grid tr td.empty:after{content:'Leave blank';color:#677d80}
+.lookup{padding:15px}.filters{gap:8px}.filters label{flex-basis:115px}select{font-size:14px;padding:7px 3px}
+pre{font-size:13px;padding:13px}.callout{padding:12px 14px}
+}
+@media(max-width:365px){.debug{display:none}.findhead small{display:none}h1{font-size:25px}}
+@media print{
+@page{size:A4;margin:16mm 15mm 17mm}
+:root{--head:0px}
+body{font-size:10.5pt;line-height:1.65;color:#152b34}
+.wrap,main{display:block;max-width:none;padding:0;margin:0}
+.mast,#rail,#shade,.lookup,footer,.copy,.skip,.done button{display:none!important}
+h1{font-size:23pt}h2{font-size:16pt}h3{font-size:13pt}
+h1,h2,h3,.kicker,.done{break-after:avoid}
+p,li{orphans:2;widows:2}
+p{margin:6pt 0}li{margin:4pt 0}
+section:not(:first-child){padding-top:15pt;margin-top:20pt}
+section[data-num="5"],section[data-num="13"],section[data-num="15"],section[data-num="17"]{break-before:page;border:0;padding-top:0;margin-top:0}
+.grid,.snippet{border-radius:0;overflow:visible}
+.snippet,.snippet code,pre,.cap{color:#14323c;background:#f4f7f7;border-color:#bdcdce}
+.grid td,.grid th,.grid.wide td,.grid.wide th{padding:5pt 6pt;font-size:9.4pt}
+.grid:not(.wide) td:first-child,.grid:not(.wide) td:nth-child(2){min-width:0}
+tr,.snippet,.callout,.tasks li{break-inside:avoid}
+pre{font-size:9pt;line-height:1.45}
+.aim{font-size:12pt}
+a{color:var(--green);text-decoration:none}*{print-color-adjust:exact}
+}
+body{line-height:1.7}.group{letter-spacing:.4px}.index{padding:5px 8px;gap:10px}.empty .cell:empty{display:none}.intro p.aim{line-height:1.7}td .cell{min-width:0}.grid li{margin:0}@media(max-width:780px){.brand span{display:none}}@media(max-width:480px){.filters label{min-width:100%;flex-basis:100%}}@media(max-width:680px){.grid tr td.empty .cell:empty{display:none}}
+@media screen{.mast{position:fixed;inset:0 0 auto}body{padding-top:var(--head)}}.language{color:var(--green)!important;white-space:nowrap}.commands a{white-space:nowrap}@media(max-width:520px){.debug{display:none}}@media(max-width:360px){.brand svg{display:none}.commands{gap:8px}.mast .wrap{padding:0 8px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#top">Skip to content</a>
+<header class="mast">
+<div class="wrap">
+<button type="button" id="menu" aria-controls="rail" aria-expanded="false" aria-label="Open navigation"><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path stroke="currentColor" stroke-width="2" d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+<a class="brand" href="#top"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#086354"/><path fill="#fff" d="M6 24V8h4.2L21 18.8V8h5v16h-4.2L11 13.2V24z"/><path fill="#f3bf69" d="M21 3h5v4h-5z"/></svg><strong>NexGen</strong><span>Modding guide</span></a>
+<div class="commands"><a class="language" lang="zh-Hans" hreflang="zh-Hans" href="MOD接入说明.html">简体中文</a><a href="#lookup">Find sheets</a><a class="debug" href="#17-troubleshooting">Troubleshoot</a><button type="button" id="print">Print</button></div>
+</div>
+</header>
+<div class="wrap contents">
+<div id="shade" hidden></div>
+<aside id="rail">
+<div class="searchbox">
+<svg height="18" width="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5" stroke="currentColor" stroke-width="1.7"/><path d="M11.2 11.2L16 16" stroke="currentColor" stroke-width="1.7"/></svg>
+<input type="search" placeholder="Search files, units or issues" aria-label="Search the guide" id="query" autocomplete="off" spellcheck="false">
+</div>
+<div id="hits" hidden></div>
+<nav aria-label="Chapters"><div class="group">Getting started</div><a class="index" href="#choose-a-starting-point"><em>00</em><span>Where to start</span></a>
+<a class="index" href="#01-test-copy"><em>01</em><span>Test copy</span></a>
+<a class="index" href="#02-game-files-and-lobby"><em>02</em><span>Game and lobby</span></a>
+<a class="index" href="#03-rules-for-the-ai"><em>03</em><span>AI rules</span></a>
+<a class="index" href="#04-country-and-unit-ids"><em>04</em><span>Country and unit IDs</span></a>
+<div class="group">AI configuration</div><a class="index" href="#05-workbook-selection"><em>05</em><span>Workbook selection</span></a>
+<a class="index" href="#06-opening-build"><em>06</em><span>Opening build</span></a>
+<a class="index" href="#07-base-development-and-mining"><em>07</em><span>Development and mining</span></a>
+<a class="index" href="#08-unit-production"><em>08</em><span>Unit production</span></a>
+<a class="index" href="#09-combat-roles"><em>09</em><span>Combat roles</span></a>
+<a class="index" href="#10-defenses-and-superweapons"><em>10</em><span>Defenses and superweapons</span></a>
+<a class="index" href="#11-special-missions"><em>11</em><span>Special missions</span></a>
+<a class="index" href="#12-difficulty-and-special-mechanics"><em>12</em><span>Difficulty and mechanics</span></a>
+<div class="group">Testing and release</div><a class="index" href="#13-a-new-country"><em>13</em><span>A new country</span></a>
+<a class="index" href="#14-match-verification"><em>14</em><span>Match verification</span></a>
+<a class="index" href="#15-rules-package"><em>15</em><span>Rules package</span></a>
+<a class="index" href="#16-multiplayer-release"><em>16</em><span>Multiplayer release</span></a>
+<a class="index" href="#17-troubleshooting"><em>17</em><span>Troubleshooting</span></a></nav>
+<a class="status" href="#14-match-verification"><span>Release checklist</span><b id="tally">0 / 6</b><progress max="6" value="0" aria-label="Checked items"></progress></a>
+</aside>
+<main>
+<article><section id="top" class="intro"><div class="kicker"><span>Modding guide</span> NexGen-0101-rush</div><h1>Teach NexGen to play your mod</h1>
+<p>For <strong>NexGen-0101-rush · Rust edition</strong>. This guide takes a mod author from the first skirmish to a multiplayer release. Use a text editor and a spreadsheet editor that saves <code>.xlsx</code>. The in-game steps require a complete, matching NexGen installation. The <a href="README.en.md">source repository</a> supplies the configuration, scripts and source code.</p>
+<p class="aim">Start with a single tank. <strong>Can a human build it?</strong> Check the game rules. <strong>Does the AI order it?</strong> Check the production workbook. <strong>Does it leave the War Factory and fight with the army?</strong> Check its combat role. Test each step separately so you know where to look if it fails.</p>
+<p>Pick one country, one Standard AI and a land map with ore and a route to the enemy. Watch the MCV deploy, the first miner unload, a group of vehicles roll out and the first exchange of fire. Add other countries, difficulties and special mechanics after that works.</p>
+</section>
+<section id="choose-a-starting-point" data-num="0"><h2>Choose a starting point</h2>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>What changed?</th>
+<th>Start here</th>
+<th>Common oversight</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="What changed?">Rhino cost, health or weapon</td>
+<td data-key="Start here"><a href="#02-game-files-and-lobby">Game assets</a> and <a href="#03-rules-for-the-ai">AI rules</a></td>
+<td data-key="Common oversight">An old rules package still supplies the old price.</td>
+</tr>
+<tr>
+<td data-key="What changed?">A new tank</td>
+<td data-key="Start here">Confirm a human can build it, then follow <a href="#08-unit-production">production</a> and <a href="#09-combat-roles">tactics</a>.</td>
+<td data-key="Common oversight">A production score alone leaves the tank without its intended role.</td>
+</tr>
+<tr>
+<td data-key="What changed?">An existing unit ID</td>
+<td data-key="Start here"><a href="#04-country-and-unit-ids">Identify the unit</a> and search all references to its old ID.</td>
+<td data-key="Common oversight">Conditions, passenger lists, anti-rush lists and Hard overrides still use the old ID.</td>
+</tr>
+<tr>
+<td data-key="What changed?">A new country, side or tech tree</td>
+<td data-key="Start here">Follow steps 01–14 with the <a href="#13-a-new-country">country example</a>.</td>
+<td data-key="Common oversight">Check lobby order, miner country lists and whole-sheet overrides.</td>
+</tr>
+<tr>
+<td data-key="What changed?">A working single-player mod ready to share</td>
+<td data-key="Start here"><a href="#15-rules-package">Export</a>, <a href="#16-multiplayer-release">update the manifest</a> and test on both machines.</td>
+<td data-key="Common oversight">Export updates just two rules entries.</td>
+</tr>
+<tr>
+<td data-key="What changed?">A broken match</td>
+<td data-key="Start here">Check the <a href="#14-match-verification">match logs</a> or <a href="#17-troubleshooting">troubleshooting table</a>.</td>
+<td data-key="Common oversight">Check which copy and difficulty file you launched.</td>
+</tr>
+</tbody></table></div>
+<p class="callout note"><strong>Compatibility.</strong> This version targets Yuri’s Revenge with the NexGen lobby, matching executable and extensions. It reads unit data and applies the behaviors supported by the engine. A new economy, weapon mechanic, game executable or incompatible extension needs separate integration work. Simulated new-side cases and tests with the stock game exist. Test each large third-party mod individually.</p>
+<p>For a first tank on the stock economy, countries and tech tree, follow <a href="#01-test-copy">01</a>, <a href="#02-game-files-and-lobby">02</a>, <a href="#03-rules-for-the-ai">03</a>, <a href="#05-workbook-selection">05</a>, <a href="#08-unit-production">08</a>, <a href="#09-combat-roles">09</a> and <a href="#14-match-verification">14</a>.</p>
+</section>
+<section id="01-test-copy" data-num="1"><h2><span class="number">01</span> Test copy</h2>
+<ol>
+<li>Exit the game and lobby. Copy the <strong>entire working installation</strong> to a writable directory such as <code>D:\MyMod\Test</code>. Preserve both the original installation and your mod source. Work in the copy.</li>
+<li>Look for the files below at the same level. All paths in this guide start here. Check the target of any old desktop shortcut.</li>
+<li>Before changing the copy, run <code>CheckVersion.bat</code>. The original release with plain-text rules checks 116 entries and reports <code>6079237079B8EA54</code>. Resolve any missing or different files first. Your mod will have its own code.</li>
+<li>Run <code>Launch.bat</code> from this copy. Start a stock skirmish against one Standard Iraq AI. Confirm that the map loads, its MCV deploys and it produces vehicles. Keep this working baseline.</li>
+</ol>
+<div class="snippet"><div class="cap"><span>Folder layout</span><button type="button" class="copy">Copy</button></div><pre><code class="language-text">Test\
+├─ Launch.bat               Open the lobby
+├─ CheckVersion.bat         Check files against the manifest
+├─ ExportRules.ps1          Build a rules package for players
+├─ mp-files.json            Expected files and digests
+├─ data\
+│  └─ rulesmd.ini           Complete base rules for AI development
+├─ bot\
+│  ├─ nexgen-rust.exe       Decision process
+│  └─ ai\combat\            Native calculation DLLs
+└─ YURI\
+   ├─ RA2AI.exe             Lobby
+   ├─ RA2AI.Game.exe        Called by the lobby at match start
+   ├─ NexGen.dll            In-game operations
+   ├─ *.ini and *.xlsx      Editable configuration
+   └─ Client\RA2AI\         Logs and recordings
+</code></pre></div>
+<p>The diagram shows key files. Keep the rest of the installation too. You can copy <a href="Launch.bat">Launch.bat</a>, <a href="CheckVersion.bat">CheckVersion.bat</a> and <a href="ExportRules.ps1">ExportRules.ps1</a> from this repository into an older matching installation. Keep the original scripts in place. The manifest includes the original Chinese-named version checker.</p>
+<p>The prepared build targets 64-bit Windows 10 and 11 with .NET Framework 4.8. Players can run it without installing Rust, Python or Excel. A full copy inherits your nickname, settings, saves and recordings. Prepare a clean copy for distribution.</p>
+</section>
+<section id="02-game-files-and-lobby" data-num="2"><h2><span class="number">02</span> Game files and lobby</h2>
+<p>First test the game itself. Keep the NexGen launch flow and install the content your mod normally supplies to the game.</p>
+<ol>
+<li><strong>Start from a playable mod build.</strong> Record the game executable, Ares, Phobos, other extensions and any files created by its launcher. Confirm the unit builds and attacks in the original mod.</li>
+<li><strong>Use <code>Test\YURI</code> as the game root.</strong> Put loose <code>rulesmd.ini</code>, <code>artmd.ini</code> and resources there, or preserve your release’s MIX files, text, art, sounds and maps in their usual relative locations. Compare and merge collisions, especially <code>expandmd01.mix</code>. Avoid an extra enclosing mod directory.</li>
+<li><strong>Keep the matched launch files.</strong> Retain <code>RA2AI.exe</code>, <code>RA2AI.Game.exe</code>, <code>Syringe_orig.exe</code>, <code>gamemd-spawn.exe</code> and its manifest, <code>Blowfish.dll</code>, <code>NexGen.dll</code>, <code>libra2yrcpp.dll</code>, <code>ra2yrcpp.json</code>, <code>Ares.dll</code>, <code>CnCNet-Spawner.dll</code> and <code>Phobos.dll</code>. Preserve the client’s <code>Resources</code> and <code>INI</code> directories when merging.</li>
+<li><strong>Check any custom client.</strong> <a href="YURI/Resources/ClientDefinitions.ini">ClientDefinitions.ini</a> sets <code>GameExecutableNames=RA2AI.Game.exe</code>. The lobby generates <code>spawn.ini</code> and the map, then the launcher loads the extensions. Copying a DLL or the seven workbooks alone skips those steps. Resolve compatibility first if your mod requires another executable, extra DLLs or resources generated by a private launcher.</li>
+<li><strong>Test a visible change.</strong> Select the country yourself. If you raised a Rhino to 1,200 credits, check its normal price, build one and verify its appearance, weapon and damage. Use a plain map and disable room options that alter the rule. If loose rules already replace the country list, install the base rules from step 03 before launching.</li>
+</ol>
+<h3 id="adding-or-reordering-countries">Adding or reordering countries</h3>
+<ul>
+<li>In <a href="YURI/Resources/GameOptions.ini">GameOptions.ini</a>, order <code>[General]</code> → <code>Sides</code> like the selectable countries in the game. Update <code>[RandomSelectors]</code>. Indices start at zero and random buttons take no index. Lobby labels, translations, icons and AI sheets are separate.</li>
+<li>Search <a href="YURI/Resources/GameLobbyBase.ini">GameLobbyBase.ini</a> for <code>DisallowedSideIndices</code>. The stock indices are 9 for Yuri, 2 for France and <code>3,5,7,8</code> for the weak-country restriction. Recalculate after reordering. Check <code>No_France.ini</code>, <code>No_Yuri.ini</code>, <code>No_Spy.ini</code> and <code>SuperWeapons</code> under <code>YURI\INI\Game Options</code>. Some change permissions or deployment targets. Review modes, translations and tooltips. Use <code>INI:Sides:Iraq</code> in the <a href="YURI/Resources/Translations/zh-Hans/Translation.ini">Chinese translation</a> as the pattern. The lobby looks for <code>&lt;name&gt;icon.png</code>.</li>
+<li>Try manual and random selection. Verify the starting units. Iraq is seventh, index 6, corresponding to <code>6=Arabs</code>. Compare <code>[HouseCountries]</code> in <code>spawn.ini</code> with <code>country=Arabs</code> in the log.</li>
+</ul>
+<p class="callout good"><strong>Check.</strong> From the test copy, select the correct country and build the target unit under the mod’s tech tree. Resolve asset, map override and prerequisite issues before editing the AI.</p>
+<h3 id="custom-maps-and-clients">Custom maps and clients</h3>
+<p>For a few extra maps, place compatible <code>.map</code> files in <code>YURI\Maps\Custom</code>. Check <code>[Basic]</code> → <code>GameMode</code>, reopen the lobby and select that mode. For the built-in list, follow <code>hillbtwn</code> in <a href="YURI/INI/MPMaps.ini">MPMaps.ini</a>. Register the path under <code>[MultiMaps]</code> and add a matching path section with mode, player count, start points and dimensions.</p>
+<p>For a custom lobby, compare its files against those generated by the bundled lobby for the same match. Skip this table when using the bundled client.</p>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>What your client must provide</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Component">Layout and entry point</td>
+<td data-key="What your client must provide">Keep <code>YURI</code>, <code>bot</code> and <code>data</code> as siblings. Generate match files before launching <code>YURI\RA2AI.Game.exe</code>. The launcher loads extensions and manages the AI process.</td>
+</tr>
+<tr>
+<td data-key="Component">Map and counts</td>
+<td data-key="What your client must provide">In <code>spawn.ini</code> under <code>[Settings]</code>, set <code>Scenario</code> (usually <code>spawnmap.ini</code>), <code>PlayerCount</code> for humans and <code>AIPlayers</code> for computers.</td>
+</tr>
+<tr>
+<td data-key="Component">Country and level</td>
+<td data-key="What your client must provide">Match each <code>MultiN</code> across <code>[HouseCountries]</code>, <code>[HouseColors]</code> and <code>[HouseHandicaps]</code>. With one human and one AI, country 6 and handicap 1 for <code>Multi2</code> give stock Standard Iraq. Handicaps 0, 1 and 2 mean Hard, Normal and Easy.</td>
+</tr>
+<tr>
+<td data-key="Component">Host</td>
+<td data-key="What your client must provide">With multiple humans, set <code>Host</code> and <code>NexGenHostHouse</code>. The latter is the zero-based human slot after sorting by final in-game color. It can be nonzero. AI slots follow human slots.</td>
+</tr>
+<tr>
+<td data-key="Component">Synchronization</td>
+<td data-key="What your client must provide">Preserve local communication, host-issued orders and synchronized game events. Run the <a href="#17-troubleshooting">startup check</a>, compare host and client logs, then complete the <a href="#16-multiplayer-release">multiplayer test</a>.</td>
+</tr>
+</tbody></table></div>
+<p>If your lobby skips these steps, verify the AI configuration in the bundled client to isolate integration issues.</p>
+</section>
+<section id="03-rules-for-the-ai" data-num="3"><h2><span class="number">03</span> Rules for the AI</h2>
+<p>The game can load a tank from a MIX file. The AI also needs its cost, factory and valid weapon targets. Supply a <strong>complete, merged <code>rulesmd.ini</code></strong>. A balance patch or encrypted player MIX alone leaves gaps.</p>
+<h3 id="prepare-the-complete-rules">Prepare the complete rules</h3>
+<ol>
+<li>Begin with the base rules used by this release. Merge split files in the order the mod applies them. Use an existing complete file if available.</li>
+<li>Expand <code>#include</code>, <code>$Include</code> and <code>$Inherits</code>. A new tank inheriting from the Rhino with a price override must also contain the resolved weapons, armor and prerequisites. Include global changes made by your launcher. The exporter expects inheritance and archives to be resolved beforehand.</li>
+<li>Retain <code>[General]</code>, <code>[AI]</code>, <code>[Countries]</code>, <code>[Sides]</code> and the <code>[BuildingTypes]</code>, <code>[VehicleTypes]</code>, <code>[InfantryTypes]</code> and <code>[AircraftTypes]</code> lists and referenced sections. Preserve registration order, armor, weapons, projectiles, warheads and prerequisite groups. Resolve duplicate indices to match the game. Leave map-specific changes in the map.</li>
+<li>Save the result as <code>data\rulesmd.ini</code>. Move an existing <code>data\NexGen.rules</code> outside the test copy for safekeeping. Keep the merged authoring file out of <code>YURI</code> to avoid overriding game content by accident.</li>
+</ol>
+<h3 id="which-value-takes-effect">Which value takes effect?</h3>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>Load order</th>
+<th>File</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Load order">Base</td>
+<td data-key="File"><code>data\NexGen.rules</code> first, otherwise <code>data\rulesmd.ini</code></td>
+<td data-key="What to check">A stale package takes precedence over text edits. Resolve damaged packages too.</td>
+</tr>
+<tr>
+<td data-key="Load order">Loose game rules</td>
+<td data-key="File"><code>YURI\rulesmd.ini</code> if present</td>
+<td data-key="What to check">Matching fields override base values. Keep loose rules in sync if the mod uses them.</td>
+</tr>
+<tr>
+<td data-key="Load order">Current map</td>
+<td data-key="File"><code>YURI\spawnmap.ini</code></td>
+<td data-key="What to check">The map, mode and room options can override fields. Edit the source map or option for a permanent change. This file is regenerated each match.</td>
+</tr>
+</tbody></table></div>
+<p>Later ordinary fields win. A loose <code>[Countries]</code> or <code>[Sides]</code> list takes precedence as a <strong>whole list</strong> for sheet selection. Supplying only the new country may hide earlier entries.</p>
+<p>For example, a Rhino set to 1,200 in the merged file, 900 in loose rules and 700 in the map costs 700 for the AI this match. A map without that override gives 900. Remove or update the loose override to reach 1,200.</p>
+<p class="callout good"><strong>Check.</strong> Follow <code>[VehicleTypes]</code> → <code>HTNK</code> → <code>[HTNK]</code> → <code>Primary</code> → weapon → warhead in the merged file. Compare <code>Cost</code>, <code>Owner</code> and <code>Prerequisite</code> against the actual map and player experience. Stock Rhino values are <code>Cost=900</code>, <code>Prerequisite=NAWEAP</code> and <code>Primary=120mm</code>.</p>
+</section>
+<section id="04-country-and-unit-ids" data-num="4"><h2><span class="number">04</span> Country and unit IDs</h2>
+<p>An ID is the name inside brackets in the rules. Iraq is <code>Arabs</code>, its side is <code>Nod</code> and the Rhino is <code>HTNK</code>. Use those IDs for lookups. Display names such as “Iraq” and “Rhino Tank” belong in labels.</p>
+<p>Find the country in <code>[Countries]</code>. Check <code>[Sides]</code> and <code>Side=</code> in its section. Make a mapping like this one for stock Iraq.</p>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Key in <a href="YURI/UnitRoles.ini">UnitRoles.ini</a></th>
+<th>Stock IDs</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Role">Mobile base → Construction Yard</td>
+<td data-key="Key in UnitRoles.ini"><code>MCV</code> → <code>Yard</code></td>
+<td data-key="Stock IDs"><code>SMCV</code> → <code>NACNST</code></td>
+</tr>
+<tr>
+<td data-key="Role">Power and infantry</td>
+<td data-key="Key in UnitRoles.ini"><code>Power</code>, <code>Barracks</code></td>
+<td data-key="Stock IDs"><code>NAPOWR</code>, <code>NAHAND</code></td>
+</tr>
+<tr>
+<td data-key="Role">Refinery and miner</td>
+<td data-key="Key in UnitRoles.ini"><code>Refinery</code>, <code>Miner</code></td>
+<td data-key="Stock IDs"><code>NAREFN</code>, <code>HARV</code></td>
+</tr>
+<tr>
+<td data-key="Role">Land and naval factories</td>
+<td data-key="Key in UnitRoles.ini"><code>WarFactory</code>, <code>NavalYard</code></td>
+<td data-key="Stock IDs"><code>NAWEAP</code>, <code>NAYARD</code></td>
+</tr>
+<tr>
+<td data-key="Role">Radar, lab and depot</td>
+<td data-key="Key in UnitRoles.ini"><code>Radar</code>, <code>Tech</code>, <code>RepairBay</code></td>
+<td data-key="Stock IDs"><code>NARADR</code>, <code>NATECH</code>, <code>NADEPT</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Use automatic detection when it works.</strong> The engine checks <code>Build...</code>, <code>Prerequisite...</code>, <code>BaseUnit</code>, <code>HarvesterUnit</code>, <code>RepairBay</code>, <code>AI.PowerPlants</code>, production types and deployment links. It filters candidates using <code>Owner</code>, <code>RequiredHouses</code>, <code>ForbiddenHouses</code> and <code>AIBasePlanningSide</code>, among other fields.</p>
+<p>For two factories on one side, a country-specific radar or a wrong match, set overrides in <code>YURI\UnitRoles.ini</code>. Replace all sample names, including <code>MySide</code>, <code>Example</code> and <code>FACTX</code>, with IDs registered in your game.</p>
+<div class="snippet"><div class="cap"><span>INI</span><button type="button" class="copy">Copy</button></div><pre><code class="language-ini">[Roles.MySide]
+WarFactory=FACTX,FACTY
+Refinery=REFX
+Miner=MINX
+
+[Roles.Example]
+Radar=RADX
+</code></pre></div>
+<p>Each key uses country, then side, then automatic selection. The first comma-separated ID is preferred and the others also belong to the role. Global <code>[Roles]</code> only supplements classification. Merge keys into existing sections. A leading <code>;</code> marks a comment. A preferred ID still needs game prerequisites and a production rule.</p>
+<p class="callout good"><strong>Check.</strong> Follow <code>DeploysInto</code> to the correct yard and <code>UndeploysInto</code> for structures that can pack up. Verify refinery docking and factory output before tuning build timing.</p>
+</section>
+<section id="05-workbook-selection" data-num="5"><h2><span class="number">05</span> Workbook selection</h2>
+<p>A workbook is an Excel file. A sheet is a tab within it. <strong>Edit files in the test copy’s <code>YURI</code> folder.</strong> Leave the <a href="Design/README.md">design references</a>, older INIs, replay snapshots and <code>Client\RA2AI\Maneuver*.native</code> caches alone.</p><div class="lookup" id="lookup"><div class="findhead"><h3>Find the active sheets</h3><small>Stock release</small></div><p>Choose a country and difficulty. After modifying your files, check the actual tabs and the log for that match.</p><div class="filters"><label>Lobby country<select id="country"></select></label><label>AI difficulty<select id="level"><option value="Easy">Easy</option><option value="Normal" selected="">Standard</option><option value="Hard">Kingslayer</option></select></label></div><div id="result" aria-live="polite"></div></div>
+<p>Consult the <a href="Design/Configuration.md">English configuration reference</a> for the Chinese descriptions in the runtime files, including unit labels, mission names and INI settings.</p>
+<h3 id="the-seven-workbooks">The seven workbooks</h3>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>Behavior</th>
+<th>File</th>
+<th>Start with</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Behavior">Settle, open and recover from shortages</td>
+<td data-key="File"><a href="YURI/ModeSelect.xlsx">ModeSelect.xlsx</a></td>
+<td data-key="Start with"><code>Settlement</code>, <code>Opening</code>, <code>Development</code></td>
+</tr>
+<tr>
+<td data-key="Behavior">Expand after the first factory</td>
+<td data-key="File"><a href="YURI/DevMode.xlsx">DevMode.xlsx</a></td>
+<td data-key="Start with">Country building rows and <code>SeaScoring</code></td>
+</tr>
+<tr>
+<td data-key="Behavior">Select units and load transports</td>
+<td data-key="File"><a href="YURI/UnitScore.xlsx">UnitScore.xlsx</a></td>
+<td data-key="Start with">Unit rows and <code>Passengers</code></td>
+</tr>
+<tr>
+<td data-key="Behavior">Respond to threats and replace miners</td>
+<td data-key="File"><a href="YURI/CounterProduction.xlsx">CounterProduction.xlsx</a></td>
+<td data-key="Start with">Country or side, <code>Miners</code> and <code>Rules</code></td>
+</tr>
+<tr>
+<td data-key="Behavior">Move, form up and fight</td>
+<td data-key="File"><a href="YURI/Maneuver.xlsx">Maneuver.xlsx</a></td>
+<td data-key="Start with">Unit <code>Role</code> and the <code>Maneuver</code> settings sheet</td>
+</tr>
+<tr>
+<td data-key="Behavior">Build, place and hold defenses</td>
+<td data-key="File"><a href="YURI/Defense.xlsx">Defense.xlsx</a></td>
+<td data-key="Start with">Building rows and <code>Settings</code></td>
+</tr>
+<tr>
+<td data-key="Behavior">Capture, raid, counter rushes and form Iron Curtain teams</td>
+<td data-key="File"><a href="YURI/SpecialTasks.xlsx">SpecialTasks.xlsx</a></td>
+<td data-key="Start with">One mission per column and <code>Settings</code></td>
+</tr>
+</tbody></table></div>
+<h3 id="choose-a-file-for-each-ai">Choose a file for each AI</h3>
+<p>Standard looks for <code>_Normal.xlsx</code>, Easy for <code>_Easy.xlsx</code> and Kingslayer for <code>_Hard.xlsx</code>. <strong>The AI resolves each of the seven independently.</strong> If an override file is missing, it reads the unsuffixed file. This release supplies all seven overrides for Hard. Easy and Standard use the shared files.</p>
+<p>For example, copy <code>UnitScore.xlsx</code> to <code>UnitScore_Normal.xlsx</code>. Next match only Standard production switches files. The other six remain as before. Even a header-only override takes precedence. To revert, move it outside the test copy. Keep all seven shared files because the launcher checks them at startup.</p>
+<h3 id="choose-a-sheet-by-rules-id">Choose a sheet by rules ID</h3>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>Workbook</th>
+<th>Selection</th>
+<th>When adding a country</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Workbook"><code>ModeSelect</code>, <code>DevMode</code>, <code>UnitScore</code> and counter sheets in <code>CounterProduction</code></td>
+<td data-key="Selection">First available sheet among country, side and <code>Default</code>. Usually only that sheet applies.</td>
+<td data-key="When adding a country">Copy the whole side sheet before changing one row. Even an empty country sheet with headers masks its side.</td>
+</tr>
+<tr>
+<td data-key="Workbook"><code>Maneuver</code></td>
+<td data-key="Selection">Country if present, otherwise side. Missing units fall back to <code>Default</code> and finally <code>DUMMY</code>.</td>
+<td data-key="When adding a country">Copy the whole sheet to retain existing infantry and vehicle roles.</td>
+</tr>
+<tr>
+<td data-key="Workbook"><code>Defense</code></td>
+<td data-key="Selection">Merge <code>Default</code>, side, then country. Later rows replace entire rows with matching IDs.</td>
+<td data-key="When adding a country">Add just the new country’s buildings, as France does for <code>GTGCAN</code>.</td>
+</tr>
+<tr>
+<td data-key="Workbook"><code>SpecialTasks</code></td>
+<td data-key="Selection">Merge in the same order. Matching column headers replace entire mission columns.</td>
+<td data-key="When adding a country">Include all required parameters when overriding one value.</td>
+</tr>
+<tr>
+<td data-key="Workbook">Shared sheets</td>
+<td data-key="Selection"><code>Miners</code> uses <code>Countries</code>. <code>Rules</code>, <code>Passengers</code>, <code>SeaScoring</code> and <code>Settings</code> each serve a specific purpose.</td>
+<td data-key="When adding a country">Preserve sheet names and headers. <code>Dictionary</code> explains terms.</td>
+</tr>
+</tbody></table></div>
+<p>With <code>IgnoreTechTree</code> enabled, development, production, counters and defenses may also draw candidates from other registered sheets. Use Standard to test an ordinary tech tree first.</p>
+<p>Iraq (<code>Arabs</code>) and Russia (<code>Russians</code>) belong to <code>Nod</code>. Stock shared files have an <code>Arabs</code> tab and no <code>Russians</code> tab. Changing the Rhino on <code>Nod</code> alone leaves Iraq’s row intact.</p>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>Lobby countries in order</th>
+<th>Country IDs in the same order</th>
+<th>Side ID</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Lobby countries in order">USA, Korea, France, Germany, Britain</td>
+<td data-key="Country IDs in the same order"><code>Americans</code>, <code>Alliance</code>, <code>French</code>, <code>Germans</code>, <code>British</code></td>
+<td data-key="Side ID"><code>GDI</code></td>
+</tr>
+<tr>
+<td data-key="Lobby countries in order">Libya, Iraq, Cuba, Russia</td>
+<td data-key="Country IDs in the same order"><code>Africans</code>, <code>Arabs</code>, <code>Confederation</code>, <code>Russians</code></td>
+<td data-key="Side ID"><code>Nod</code></td>
+</tr>
+<tr>
+<td data-key="Lobby countries in order">Yuri</td>
+<td data-key="Country IDs in the same order"><code>YuriCountry</code></td>
+<td data-key="Side ID"><code>ThirdSide</code></td>
+</tr>
+</tbody></table></div>
+<h3 id="four-editing-rules">Four editing rules</h3>
+<ol>
+<li>Copy existing rows or sheets. Preserve headers, column order and shared tabs. Keep titles and merged cells out of the runtime tables. Column positions matter especially in <code>ModeSelect</code> and <code>DevMode</code>.</li>
+<li>Enter IDs and expressions as text. Enter <code>OwnCount("HTNK")</code> literally, without a leading equals sign. Preserve ASCII punctuation. In Excel for Windows, Alt+Enter starts a new line in a cell.</li>
+<li>On ordinary unit rows <code>Name</code> is a display label and <code>ID</code> identifies the unit. Preserve mode names, task headers and setting keys. Use one row per unit on a sheet. Blank, <code>0</code> and <code>/</code> have different meanings.</li>
+<li>Save as <code>.xlsx</code>, close the workbook and start a new match. Some single-player settings reload during play and a failed read can leave previous values active. Check the new logs. Match files on both machines before entering a multiplayer room.</li>
+</ol>
+</section>
+<section id="06-opening-build" data-num="6"><h2><span class="number">06</span> Opening build</h2>
+<p>Open <code>Arabs</code> in <a href="YURI/ModeSelect.xlsx">ModeSelect.xlsx</a>. Begin with these three rows. Once the opening works, check emergency sales, MCV replacement and expansion.</p>
+<div class="grid wide"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Priority</th>
+<th>Enter</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Name"><code>Settlement</code></td>
+<td data-key="Priority">20</td>
+<td data-key="Enter"><code>NotSettled</code> while looking for a base site</td>
+<td data-key="Action"><code>InitialSettlement</code> picks a deployment site.</td>
+</tr>
+<tr>
+<td data-key="Name"><code>Opening</code></td>
+<td data-key="Priority">19</td>
+<td data-key="Enter"><code>NotOpeningDone</code> while the fixed opening is incomplete</td>
+<td data-key="Action"><code>FixedOrder</code> follows the build order.</td>
+</tr>
+<tr>
+<td data-key="Name"><code>Development</code></td>
+<td data-key="Priority">11</td>
+<td data-key="Enter"><code>Else</code> if earlier conditions fail</td>
+<td data-key="Action"><code>ScoreBuild</code> uses the development workbook.</td>
+</tr>
+</tbody></table></div>
+<p>Higher priorities run first. Semicolon-separated conditions in <code>Enter</code> must all hold. Keep one <code>Else</code> fallback. Higher-priority recovery modes may interrupt to replace a miner.</p>
+<h3 id="change-the-fixed-order">Change the fixed order</h3>
+<p>On the original <code>Arabs</code> sheet, <strong>D3 is one cell</strong>. Enter all five lines in it.</p>
+<div class="snippet"><div class="cap"><span>Opening order</span><button type="button" class="copy">Copy</button></div><pre><code class="language-text">FixedOrder
+RichThreshold = 4000
+OrderRich = power, barracks, refinery, war_factory
+OrderPoor = power, refinery, barracks, war_factory
+ExitWhen = war_factory
+</code></pre></div>
+<ul>
+<li>With at least 4,000 starting credits, the order is power, Barracks, Refinery, War Factory. Below 4,000 the Refinery comes before the Barracks. The AI uses its actual starting cash after difficulty modifiers.</li>
+<li><code>power</code>, <code>barracks</code>, <code>refinery</code> and <code>war_factory</code> refer to the country roles from step 04. A literal building ID such as <code>NAWEAP</code> stays fixed even if the side changes.</li>
+<li>The engine finds the first missing building in the list. Repeating <code>refinery</code> does not guarantee two. The opening can finish once the preferred factory exists or no recognized gaps remain. Keep the original <code>ExitWhen</code> syntax and use the development sheet for repeated builds.</li>
+<li>To isolate deployment from gem hunting, follow <code>Default</code> in <code>ModeSelect_Hard.xlsx</code>. Set the settlement <code>Action</code> cell to two lines, <code>InitialSettlement</code> followed by <code>SearchRich = no</code>. The MCV tries its current position first, then a nearby site.</li>
+<li>For recovery rows, check <code>SellOrder</code>, the <code>:keep1</code> targets, depot and MCV prerequisites. Replace unavailable structures. <code>OnlyBuildMiners</code> focuses on miners. <code>SellThenBuildMiner</code> sells buildings first. New mechanics require a supported action.</li>
+</ul>
+<p class="callout good"><strong>Check.</strong> Test the same country above and below the threshold. Watch deployment, actual order and funds through the first ore delivery. If a Refinery is required for Barracks, move it ahead of the Barracks in both orders.</p>
+</section>
+<section id="07-base-development-and-mining" data-num="7"><h2><span class="number">07</span> Base development and mining</h2>
+<h3 id="how-the-ai-chooses-buildings">How the AI chooses buildings</h3>
+<p>Each country sheet in <a href="YURI/DevMode.xlsx">DevMode.xlsx</a> uses one row per building. Take the Refinery on <code>Arabs</code>.</p>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Stock value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Column"><code>Name</code>, <code>ID</code></td>
+<td data-key="Stock value"><code>Soviet Ore Refinery</code>, <code>NAREFN</code></td>
+<td data-key="Meaning">Label and rules ID</td>
+</tr>
+<tr>
+<td data-key="Column"><code>BaseScore</code></td>
+<td data-key="Stock value"><code>10</code></td>
+<td data-key="Meaning">Start at 10. A slash or blank skips regular scoring.</td>
+</tr>
+<tr>
+<td data-key="Column"><code>Cap</code></td>
+<td data-key="Stock value"><code>8</code></td>
+<td data-key="Meaning">Stop selecting this row at eight. A slash removes this sheet’s cap. Game limits still apply.</td>
+</tr>
+<tr>
+<td data-key="Column"><code>Bonus</code></td>
+<td data-key="Stock value"><code>CashAfterT &lt; 1000 : +50</code> and more, one per line</td>
+<td data-key="Meaning">All matching bonuses can apply together.</td>
+</tr>
+<tr>
+<td data-key="Column"><code>Feedback</code></td>
+<td data-key="Stock value"><code>-10</code></td>
+<td data-key="Meaning">Subtract 10 per existing refinery.</td>
+</tr>
+</tbody></table></div>
+<p>With one Refinery and <code>CashAfterT</code> of 800, both the below-1,000 bonus of 50 and below-3,000 bonus of 30 apply. Before the ore-field bonus the score is <code>10 + 50 + 30 - 10 = 80</code>. Development draws between the top two positive scores with weights proportional to their scores. Power, prerequisites and space may change what gets placed first.</p>
+<p>The War Factory condition <code>NoEnemyLandConnection : =5</code> sets the score to 5 when enemies are unreachable by land. <code>+5</code> would add five. <code>SeaScoring</code> rates sea areas. Test <code>HighestConnectedSeaScore</code> on a map with a usable coast. See <code>Rules</code> and <code>Dictionary</code> for syntax.</p>
+<p class="callout note"><strong>ID limitation.</strong> This version skips development building IDs containing lowercase letters or lacking any uppercase letter. Register new buildings with uppercase IDs where possible. For an existing mixed-case mod, check engine support before editing. Changing case in a workbook alone can break the match to the game ID.</p>
+<h3 id="placement">Placement</h3>
+<p>Append comma-separated IDs to the existing <code>[BuildingPlacement]</code> lists in <a href="YURI/NexGen.ini">NexGen.ini</a>. Keep existing entries you still use.</p>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Key"><code>ExtendBuildings</code></td>
+<td data-key="Purpose">Power plants, Barracks, factories and other structures used to extend the base</td>
+</tr>
+<tr>
+<td data-key="Key"><code>OreBuildings</code></td>
+<td data-key="Purpose">Refineries placed near ore. Use the deployed <code>YAREFN</code> for Slave Miners.</td>
+</tr>
+<tr>
+<td data-key="Key"><code>CenterBuildings</code></td>
+<td data-key="Purpose">Labs, superweapons and other structures kept inside the base</td>
+</tr>
+<tr>
+<td data-key="Key"><code>NavalPlacementMode</code></td>
+<td data-key="Purpose"><code>NearestSelf</code> prefers sites near friendly extension buildings. <code>FarthestSelf</code> prefers distant sites.</td>
+</tr>
+</tbody></table></div>
+<p>Use one group per building. Remove obsolete IDs and check each building section for <code>Name=</code>. The engine also classifies by that name. Conflicting groups for a shared name can leave all three lists at their previous values. After a power plant goes down, allow the power meter to update.</p>
+<h3 id="miners">Miners</h3>
+<ol>
+<li><code>Miner</code> and <code>Refinery</code> in <code>UnitRoles.ini</code> identify the pair. Game rules govern the free vehicle on placement and docking.</li>
+<li>The <code>Miners</code> tab in <a href="YURI/CounterProduction.xlsx">CounterProduction.xlsx</a> controls replacement. <strong>List country IDs</strong> such as <code>Russians,Arabs</code> in <code>Countries</code> and the vehicle ID in <code>ID</code>. A side name or a copied country tab alone can leave a new country without a miner rule.</li>
+<li>Copy a similar row. Stock Soviets have <code>BaseCount=3</code> and <code>Target</code> of <code>BaseCount - SurvivalPressure</code>. <code>Rules</code> derives pressure from start distance and ground force values. <code>FieldLimit</code> is <code>floor(EatenFieldsValue / 8000)</code>. Apply <code>MinCount</code> and <code>MaxCount</code>, then the field cap. A base count of three gives no guaranteed free vehicles.</li>
+<li><code>[HarvesterMicro]</code> in <a href="YURI/NexGen.ini">NexGen.ini</a> controls mining. Use <code>AiMinerOptimize</code> for computers and <code>PlayerMinerOptimize</code> for humans. The stock lists are <code>StandardMinerTypes=HARV</code>, <code>ChronoMinerTypes=CMIN</code> and <code>SlaveMinerTypes=SMIN</code>. Use one list per vehicle. Unlisted vehicles retain the game’s mining logic. Check both <code>ThreatUnit</code> references after replacing Rhinos or Grizzlies.</li>
+<li>Assign <code>NONE</code> to miners in <code>Maneuver.xlsx</code> so they stay out of combat formations. Verify deployment in both directions for new Slave Miners. Retest combined counting after renaming <code>SMIN</code> or <code>YAREFN</code>.</li>
+</ol>
+<p class="callout good"><strong>Check.</strong> Follow one miner through production, collection, unloading and another trip. Destroy one while ore and target limits allow replacement. Watch income using the lobby’s money display and account for concurrent spending.</p>
+</section>
+<section id="08-unit-production" data-num="8"><h2><span class="number">08</span> Unit production</h2>
+<h3 id="add-a-tank-for-iraq">Add a tank for Iraq</h3>
+<p>Assume a human playing Iraq can already build <code>XTNK</code>. Test Standard on a map with a land route. The first row below is the stock Rhino and the second is an example.</p>
+<ol>
+<li>In <a href="YURI/UnitScore.xlsx">UnitScore.xlsx</a>, open <code>Arabs</code> and find <code>HTNK</code> on row 12. Copy the row to add a tank or edit it to replace the original. Keep IDs unique.</li>
+<li>Enter the values below. Leave the empty cell blank.</li>
+</ol>
+<div class="grid wide"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>ID</th>
+<th>BaseScore</th>
+<th>Bonus</th>
+<th>CountPenalty</th>
+<th>CountLimit</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Name">Rhino Tank</td>
+<td data-key="ID">HTNK</td>
+<td data-key="BaseScore">100</td>
+<td data-key="Bonus"><code>NoEnemyLandConnection : -100</code></td>
+<td data-key="CountPenalty">0</td>
+<td data-key="CountLimit" class="empty"></td>
+</tr>
+<tr>
+<td data-key="Name">New Tank</td>
+<td data-key="ID">XTNK</td>
+<td data-key="BaseScore">80</td>
+<td data-key="Bonus"><code>NoEnemyLandConnection : -80</code></td>
+<td data-key="CountPenalty">5</td>
+<td data-key="CountLimit">6</td>
+</tr>
+</tbody></table></div>
+<ol start="3">
+<li>The new tank starts at 80. Without a counter quota, two existing tanks cost 10 points. At six this row stops ordering. No land route costs another 80. Regular production requires a positive score. Add further conditions such as <code>CashAfterT &lt; 1000 : -20</code> on separate lines in the same <code>Bonus</code> cell.</li>
+<li>Give <code>XTNK</code> a role in step 09. Edit <code>Nod</code> for other Soviet countries and the two applicable Hard workbooks for Kingslayer.</li>
+<li>If replacing <code>HTNK</code> entirely, search whole workbooks for its ID. Check <code>OwnCount("HTNK")</code>, <code>EnemyCount("HTNK")</code>, task <code>Types</code> and miner threat references. Replace each according to its purpose. Keep the old rules when adding a second tank.</li>
+</ol>
+<p>Scores express preferences. Ordinary vehicle production also considers current counts. Infantry use a separate queue. Counters, miners, emergencies and missions may preempt regular orders. Scores of 100 and 80 do not guarantee a fixed ratio. To isolate one order, temporarily zero other regular vehicles’ scores and bonuses in that queue in your test copy. Restore them afterward.</p>
+<h3 id="counter-enemy-rocketeers">Counter enemy Rocketeers</h3>
+<p>These two rows on <code>Arabs</code> in <a href="YURI/CounterProduction.xlsx">CounterProduction.xlsx</a> add counters for successive enemy count bands.</p>
+<div class="grid wide"><table>
+<thead>
+<tr>
+<th>EnemyName</th>
+<th>EnemyID</th>
+<th>MinCount</th>
+<th>MaxCount</th>
+<th>CounterID</th>
+<th>PerEnemy</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="EnemyName">Rocketeer</td>
+<td data-key="EnemyID">JUMPJET</td>
+<td data-key="MinCount">1</td>
+<td data-key="MaxCount">8</td>
+<td data-key="CounterID">HTK</td>
+<td data-key="PerEnemy">0.5</td>
+</tr>
+<tr>
+<td data-key="EnemyName">Rocketeer</td>
+<td data-key="EnemyID">JUMPJET</td>
+<td data-key="MinCount">9</td>
+<td data-key="MaxCount" class="empty"></td>
+<td data-key="CounterID">HTK</td>
+<td data-key="PerEnemy">0.2</td>
+</tr>
+</tbody></table></div>
+<p>Ten Rocketeers require <code>8 × 0.5 + 2 × 0.2 = 4.4</code> Flak Tracks, rounded up to five. Owning two leaves a shortfall of three. Avoid overlapping bands for the same enemy and counter pair. Check build permissions, limits, funds and a free queue.</p>
+<h3 id="load-a-battle-fortress">Load a Battle Fortress</h3>
+<p>In <code>UnitScore.xlsx</code> → <code>Passengers</code>, find <code>BFRT1</code>. <code>Vehicle</code> is the real <code>BFRT</code>. <code>Infantry</code> is <code>E1*2+GGI*3</code>, two GIs and three Guardian GIs. Give each combination an ID distinct from any registered unit. Reference the combination in production or counter rows and give it a combat role. Verify vehicle and passenger production, capacity, boarding and departure with a full load.</p>
+</section>
+<section id="09-combat-roles" data-num="9"><h2><span class="number">09</span> Combat roles</h2>
+<p>A unit’s role tells the AI how to assemble, maneuver, select targets, fire and retreat. On <code>Arabs</code> in <a href="YURI/Maneuver.xlsx">Maneuver.xlsx</a>, row 13 contains the stock Rhino. Add the second row for the new tank.</p>
+<div class="grid wide"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>ID</th>
+<th>Role</th>
+<th>MinCount</th>
+<th>NestRole</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Name">Rhino Tank</td>
+<td data-key="ID">HTNK</td>
+<td data-key="Role">T1TANK</td>
+<td data-key="MinCount">3</td>
+<td data-key="NestRole">NESTMOV</td>
+</tr>
+<tr>
+<td data-key="Name">New Tank</td>
+<td data-key="ID">XTNK</td>
+<td data-key="Role">T1TANK</td>
+<td data-key="MinCount">3</td>
+<td data-key="NestRole">NESTMOV</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><code>Role</code> governs ordinary tactics. <code>MinCount</code> sets the minimum for a sortie. Leave it blank to remove that threshold. Setting a minimum of three does not trigger production. A production cap of two could leave the group waiting indefinitely. Try a blank minimum for the first test.</li>
+<li><code>NestRole</code> applies when nearby allied AIs plan together. A blank inherits <code>Role</code>. Both use the same <code>MinCount</code>. Higher-priority missions can claim units first.</li>
+<li>The <code>Maneuver</code> sheet contains <code>Enabled</code>, distance and timing settings. Reuse implemented role names. A new label needs a corresponding action in code.</li>
+</ul>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>Behavior</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Behavior">Main tank push and dog screen</td>
+<td data-key="Example"><code>HTNK → T1TANK</code>, <code>DOG → DOGTANK</code></td>
+</tr>
+<tr>
+<td data-key="Behavior">Ordinary infantry and deployable GIs</td>
+<td data-key="Example"><code>E2 → JJ</code>, <code>E1 → GI</code></td>
+</tr>
+<tr>
+<td data-key="Behavior">Mobile AA and Terror Drones</td>
+<td data-key="Example"><code>HTK → COUNTER_AA</code>, <code>DRON → SPIDER</code></td>
+</tr>
+<tr>
+<td data-key="Behavior">Magnetrons, Masterminds and Battle Fortresses</td>
+<td data-key="Example"><code>TELE / MIND → YURITANK</code>, <code>BFRT → YAOSAI</code></td>
+</tr>
+<tr>
+<td data-key="Behavior">Siege Choppers, fighters and subs</td>
+<td data-key="Example"><code>SCHP → WUZHI</code>, <code>BEAG → FTRMOV</code>, <code>SUB → T1NAVI</code></td>
+</tr>
+<tr>
+<td data-key="Behavior">MCV, miner and basic guard</td>
+<td data-key="Example"><code>SMCV → MCVMOV</code>, <code>HARV → NONE</code>, <code>V3 → DUMMY</code></td>
+</tr>
+</tbody></table></div>
+<p class="callout good"><strong>Check.</strong> In a one-on-one match, watch <code>XTNK</code> leave the factory, assemble, leave base, find an enemy and fire. Then add a nearby computer ally to test <code>NestRole</code>. A production icon alone confirms neither delivery nor combat.</p>
+</section>
+<section id="10-defenses-and-superweapons" data-num="10"><h2><span class="number">10</span> Defenses and superweapons</h2>
+<p>Identify the building’s queue. Main buildings use <code>DevMode.xlsx</code>. The defense tab uses <a href="YURI/Defense.xlsx">Defense.xlsx</a>, including the stock Iron Curtain and Nuclear Missile Silo. <a href="YURI/SuperWeapons.ini">SuperWeapons.ini</a> controls targeting after construction.</p>
+<h3 id="model-a-tower-on-the-flak-cannon">Model a tower on the Flak Cannon</h3>
+<ol>
+<li>Verify <code>Enabled=yes</code> on <code>Settings</code> in <code>Defense.xlsx</code>. Add new threats to <code>MobileAir</code>, <code>NavalBombardment</code> or <code>Infiltrators</code> as appropriate.</li>
+<li>Copy the <code>NAFLAK</code> row on <code>Arabs</code>. Replace <code>ID</code> with your tower. For a simple placement test set <code>Base</code> to 20, <code>Cap</code> to 1, <code>Feedback</code> to 0 and <code>Placement</code> to <code>AntiAir</code>. Clear other conditions temporarily. Check buildability, funds and space. Restore your intended conditions after placement succeeds.</li>
+<li>Stock Flak Cannons use <code>Base=0</code>, <code>Feedback=-20</code> and <code>Bonus</code> of <code>NavalBombardmentLosing:40; EnemyMobileAirValue&gt;=5000:20</code>. Separate bonuses here with ASCII semicolons. Only eligible positive scores compete. Highest scores win, with equal chances among ties. The selected tower may wait for power or a site.</li>
+<li><code>Front</code> favors the front line. <code>AntiAir</code> covers valuable buildings. <code>Ini</code> follows the placement groups. AA scoring excludes towers with the same ID from protected value and halves the value of other buildings already covered by that type. Ties favor spacing the towers apart.</li>
+<li>A <code>Pull</code> such as <code>NATECH,0.5</code> gives a prerequisite a bonus when the defense has a positive score but cannot yet be built. For the same <code>PullGroup</code> and prerequisite use the highest contribution. Include the Battle Lab in development if it should be built this way.</li>
+</ol>
+<p><strong>Asterisks mark reserve defenses.</strong> The AI builds <code>NALASR*</code> ahead of time and holds it until needed. <code>Release</code> controls placement, for example <code>HomeLosing,UnhandledIntruder</code>. <code>SellWhenIdle</code> controls later sales. Copy an ordinary tower without the asterisk for immediate placement.</p>
+<h3 id="when-a-superweapon-stays-ready">When a superweapon stays ready</h3>
+<p>Enable superweapons in the room and wait for power and cooldown. Check <code>Enabled=yes</code> under <code>[Settings]</code> in <code>SuperWeapons.ini</code>. Under <code>[Groups]</code>, put the <strong>superweapon ID</strong> on the left and an implemented firing routine on the right.</p>
+<div class="snippet"><div class="cap"><span>INI</span><button type="button" class="copy">Copy</button></div><pre><code class="language-ini">[Groups]
+NukeSpecial=MajorSP
+IronCurtainSpecial=IroCurtainSP
+ChronoSphereSpecial=ChronoSphereSP
+</code></pre></div>
+<p>Keep the exact spelling <code>IroCurtainSP</code>. <code>IronMinimumValue=1800</code> sets the value threshold for protecting vehicles about to engage when no dedicated team is planned. <code>ProtectionBuildings</code> lists protected structures. After changing type, radius or targeting restrictions, test target selection and actual firing separately. A new group name requires code to implement its behavior.</p>
+</section>
+<section id="11-special-missions" data-num="11"><h2><span class="number">11</span> Special missions</h2>
+<p>Open <a href="YURI/SpecialTasks.xlsx">SpecialTasks.xlsx</a>. Edit switches on <code>Settings</code>. Each country or side tab has <strong>one mission per column</strong>. Copy the closest column and fill its parameters against the <code>Key</code> rows. Give new missions unique headers. Reuse an existing header to replace the corresponding inherited mission.</p>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Field"><code>Name</code>, <code>Action</code></td>
+<td data-key="Meaning">A readable name and an implemented action, such as <code>Capture</code> for tech buildings or <code>Garrison</code> for civilian structures</td>
+</tr>
+<tr>
+<td data-key="Field"><code>Uses</code></td>
+<td data-key="Meaning">Blank allows one attempt, a positive integer limits attempts and <code>/</code> allows repeated attempts. An attempt can fail.</td>
+</tr>
+<tr>
+<td data-key="Field"><code>StartTrigger</code>, <code>StartT</code>, <code>WindowT</code></td>
+<td data-key="Meaning"><code>OpeningMode</code> starts timing from the fixed opening. <code>StartT</code> sets the start and <code>WindowT</code> the random delay window. One T is 1,260 game frames. Real time varies with game speed.</td>
+</tr>
+<tr>
+<td data-key="Field"><code>Probability</code></td>
+<td data-key="Meaning"><code>1</code> always tries. <code>0.5</code> or a numeric Excel 50% means half the time. For debugging, use 1 and a zero window.</td>
+</tr>
+<tr>
+<td data-key="Field"><code>Unit</code>, <code>Count</code>, <code>Types</code>, <code>Radius</code></td>
+<td data-key="Meaning">Unit, quantity, target IDs and search radius. The action determines which parameters apply.</td>
+</tr>
+<tr>
+<td data-key="Field"><code>Transport</code>, <code>Product</code></td>
+<td data-key="Meaning">Transport or product required by this action. A Desolator raid can name a passenger combination. Anti-rush uses a defense building.</td>
+</tr>
+</tbody></table></div>
+<p><strong>First capture an Oil Derrick.</strong> Under <code>Arabs</code> → <code>CaptureOpening</code> keep <code>Action=Capture</code>. Put a buildable Engineer in <code>Unit</code> and just <code>CAOILD</code> or your derrick ID in <code>Types</code>. Stock values are <code>Radius=38</code> and <code>EnemyCloserReject=yes</code>. Pick a map with a nearby derrick and distant opponents. Watch the Engineer train, walk to the site and transfer ownership. Try another map if no target qualifies.</p>
+<p><strong>Then test Soviet anti-rush on a large map.</strong> Both <code>Arabs</code> and <code>Nod</code> in the shared workbook have <code>AntiRush</code>. Update the tank list in <code>Types</code> for both sides. Check these conditions together.</p>
+<ul>
+<li>The AI has no listed tank. A land route connects the opposing building edges and the shortest route is at least <code>MinRoute=60</code> cells. A sea barrier with no land route prevents activation.</li>
+<li>An enemy tank is firing within range at this AI’s miner or building. Ground forces in the fight, including escorts, must be worth <strong>less than</strong> <code>MaxValue=5000</code>. Exactly 5,000 fails.</li>
+<li><code>Radius=15</code> tracks tanks near miners or buildings and retains active attackers. <code>Unit=DRON</code> uses the vehicle queue. <code>Product=NALASR</code> supplies a Sentry Gun. Verify production and placement in your mod.</li>
+<li>A miner already selected or under construction finishes first. When attackers leave, are infested or die, the mission stops adding orders. Work in progress still completes. The stock Kingslayer override omits this column.</li>
+</ul>
+<p>For other examples, see <code>Arabs</code> for Iron Curtain teams, raids and Desolator transports, <code>GDI</code> for Chronosphere teams, raids and resource islands, and <code>YuriCountry</code> for Brutes, Chaos Drones, Mastermind overload and captives. After replacing power plants check <code>DrainPlants</code> in <code>Settings</code>. Some unit, barracks and ability checks remain in code. Test them for each new side.</p>
+</section>
+<section id="12-difficulty-and-special-mechanics" data-num="12"><h2><span class="number">12</span> Difficulty and special mechanics</h2>
+<h3 id="difficulty-settings">Difficulty settings</h3>
+<p>These are the shipped <code>[Difficulty]</code> values in <a href="YURI/NexGen.ini">NexGen.ini</a>. Prefix each key with the level, for example <code>Easy_InitMoney=0.8</code>. Start a new match after editing. Workbook changes leave these multipliers unchanged.</p>
+<div class="grid wide"><table>
+<thead>
+<tr>
+<th>Level</th>
+<th>File suffix</th>
+<th>InitMoney</th>
+<th>Discount</th>
+<th>IgnoreTechTree</th>
+<th>GodsToy</th>
+<th>BodyStrength</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Level">Easy</td>
+<td data-key="File suffix"><code>_Easy</code></td>
+<td data-key="InitMoney">0.8</td>
+<td data-key="Discount">1.0</td>
+<td data-key="IgnoreTechTree">no</td>
+<td data-key="GodsToy">no</td>
+<td data-key="BodyStrength">0.75</td>
+</tr>
+<tr>
+<td data-key="Level">Standard</td>
+<td data-key="File suffix"><code>_Normal</code></td>
+<td data-key="InitMoney">1.0</td>
+<td data-key="Discount">1.0</td>
+<td data-key="IgnoreTechTree">no</td>
+<td data-key="GodsToy">no</td>
+<td data-key="BodyStrength">1.0</td>
+</tr>
+<tr>
+<td data-key="Level">Kingslayer</td>
+<td data-key="File suffix"><code>_Hard</code></td>
+<td data-key="InitMoney">1.0</td>
+<td data-key="Discount">0</td>
+<td data-key="IgnoreTechTree">yes</td>
+<td data-key="GodsToy">yes</td>
+<td data-key="BodyStrength">1.0</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><code>Income</code> scales mining income. <code>BuildSpeed</code> scales construction speed. Both are 1.0 for all three levels. <code>Discount=0</code> removes order cost. Construction still takes time and other expenses such as repairs remain.</li>
+<li>With <code>GodsToy=yes</code>, matching Barracks, War Factories or shipyards each produce a unit from one order. Airfields are excluded. <code>IgnoreTechTree=yes</code> allows cross-side production and skips prerequisites. Check production facilities, map tech level, caps and the room’s superweapon setting.</li>
+<li><code>BodyStrength</code> scales ordinary damage. Multiply by the attacker’s value and divide by the defender’s, alongside their firepower and armor Attach Effects (AE). Easy deals about 75% damage to an unmodified player and takes about 133% in return. Equal factors cancel, subject to rounding. Missing, invalid or nonpositive values default to 1.0. Maximum health, movement, reload, mind control and lifting are unaffected.</li>
+</ul>
+<p class="callout note"><strong>Test a normal economy on Standard.</strong> Stock Kingslayer’s <a href="YURI/ModeSelect_Hard.xlsx">opening</a> builds <code>NANRCT</code>, <code>NAHAND</code> and <code>GAWEAP</code> with at least 4,000 credits. Below that it uses the country’s power plant, Barracks and War Factory. Both orders and the <a href="YURI/DevMode_Hard.xlsx">development file</a> omit refineries. The <a href="YURI/CounterProduction_Hard.xlsx">counter workbook</a> has header-only <code>Default</code> and <code>Miners</code> sheets. <code>Rules</code> still computes survival pressure. <code>ReserveRichOrder=yes</code> sets money aside for a paid high-cash opening. The current orders are free.</p>
+<p>To give Hard a mining economy, back up the seven overrides. Move them out of <code>YURI</code> to reuse the tuned shared files, restore <code>Hard_Discount=1.0</code> and set <code>Hard_IgnoreTechTree</code> and <code>Hard_GodsToy</code> to <code>no</code>. To keep the overrides, update opening orders, development, miner replacements and cross-side orders together. Disabling cross-tech alone may stall the first foreign building.</p>
+<p>For a mining-free mode, remove refinery build entries from both fixed orders and all applicable development sheets. Check additional eligible sheets when cross-tech is on. Mentions inside conditions do not count. This lets the AI skip waiting for the first refinery while keeping its usual expansion direction toward ore and placement restrictions.</p>
+<h3 id="other-settings">Other settings</h3>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>Behavior</th>
+<th>Where to look</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Behavior">Immediate repairs and cash thresholds</td>
+<td data-key="Where to look"><code>[RepairMechanism]</code> in <code>NexGen.ini</code>, especially <code>HitRepairList</code>, <code>CashRepairList1/2</code> and <code>CashLimit1/2</code></td>
+</tr>
+<tr>
+<td data-key="Behavior">Emergency sales, redundant refineries and small Soviet reactors after nuclear power</td>
+<td data-key="Where to look"><code>[SellMechanism]</code> → <code>EmergencySell</code>, <code>EmergencySellBuildings</code>, <code>SellRedundantRefineries</code> and <code>SellSovietPowerAfterNuclear</code>. Each switch is independent. The building must be sellable.</td>
+</tr>
+<tr>
+<td data-key="Behavior">Detect spies, Mirage Tanks and cloaked units</td>
+<td data-key="Where to look">Per-level <code>AntiSpy</code>, <code>AntiMirage</code> and <code>AntiCloak</code> under <code>[YiYanDZhen]</code></td>
+</tr>
+<tr>
+<td data-key="Behavior">Beacon response, surrender and primary factories</td>
+<td data-key="Where to look"><code>Enabled</code> and <code>Ratio</code> in <code>[AICoordination]</code>. Also <code>SurrenderValueThreshold</code>, <code>PrimaryFactoryMode</code> and <code>PrimaryAirFactoryMode</code> in <code>[FinishingTouches]</code>.</td>
+</tr>
+<tr>
+<td data-key="Behavior">Combat prediction</td>
+<td data-key="Where to look"><code>[Estimate]</code> in <a href="YURI/CombatEstimate.ini">CombatEstimate.ini</a>, including <code>MaxFrames</code>, <code>CloseMargin</code> and <code>StrongMargin</code>. Check weapons and armor before tuning thresholds.</td>
+</tr>
+</tbody></table></div>
+<h3 id="joint-planning-with-nearby-ai-allies">Joint planning with nearby AI allies</h3>
+<p>Mutually allied computers with a land route of at most 30 cells in both directions between their starts form a neighbor group. Connections can run through other allies. These AIs plan tactics together while each retains its own production and command stream. Losing the last neighboring AI ally restores ordinary behavior.</p>
+<p><code>NESTMOV</code> advances when an enemy Construction Yard is reachable within 68 cells, otherwise it splits forces. <code>NESTDOGMOV</code> screens the formation while avoiding anti-infantry specialists. In the shared workbook French main tanks can join, Robot Tanks retain <code>YAOKONG</code> and Yuri infantry <code>YURI</code> use <code>JJ</code>. Check the <a href="YURI/Maneuver_Hard.xlsx">Hard workbook</a> separately.</p>
+<p>The <code>Maneuver</code> sheet accepts <code>SpreadInfantry</code> for spacing and escaping blocked sites, <code>ReinforceField</code> for reinforcements outside base and <code>PressAdvantage</code> for engagements with an advantage. Each defaults to on. Set a key to <code>no</code> to disable that behavior.</p>
+<h3 id="reuse-an-existing-special-action">Reuse an existing special action</h3>
+<p>Merge these examples into the corresponding sections in <code>UnitRoles.ini</code>. Replace the sample IDs on the left of the aliases. Continue to use the real left-hand IDs in production, maneuvers and missions.</p>
+<div class="snippet"><div class="cap"><span>INI</span><button type="button" class="copy">Copy</button></div><pre><code class="language-ini">[Aliases]
+NEWT=TELE
+NEWM=MIND
+NEWDEST=DEST
+NEWASW=ASW
+NEWBOMB=ASWBomb
+
+[Control]
+PsychicCountries=YuriCountry,Example
+</code></pre></div>
+<ul>
+<li>Start with <code>YURITANK</code> for Magnetrons and Masterminds. Lifting requires an actual <code>IsLocomotor=yes</code> warhead. <code>NESTMOV</code> checks it too. Masterminds favor maximum range. Magnetrons stop to lift, then release over a selected site. Retest after changing gravity, speed or locomotion. For Destroyers and ASW aircraft, check <code>Spawns</code>, the spawned aircraft and their bombs. Aliases reuse only supported actions.</li>
+<li>Add <code>PsychicCountries</code> when captive handling is needed and check the mission columns. Hard <code>Settings</code> also includes <code>PsychicControl</code> for cross-side control, <code>ParasiteGrinder</code> for recycling infested vehicles and <code>AssignMutants</code> for Brutes.</li>
+<li>Custom armor follows the original 11 types in <code>[ArmorTypes]</code> declaration order. Preserve defaults or inheritance and avoid cycles. Check <code>Versus.&lt;armor&gt;</code>, <code>ForceFire</code>, <code>Retaliate</code> and <code>PassiveAcquire</code>. Include all 11 entries in the base <code>Verses</code> list.</li>
+<li>For custom missiles check <code>Missile.Custom</code> on the spawned unit. Verify normal and elite damage, weapons and warheads separately. Do not assume automatic inheritance. Prediction includes recognized members only. Missing data can bias it either way. Verify Ivan bomb removal, early detonation and chain reactions with actual attacks against the same target.</li>
+</ul>
+<h3 id="ai-chat">AI chat</h3>
+<p>Enable AI chat in the lobby and <code>Enabled=yes</code> in <code>[Chat]</code> of <code>NexGen.ini</code>. Use <code>Language=en</code> or <code>Language=zh</code>. Open <a href="YURI/AIChat.ini">AIChat.ini</a> as UTF-8. Preserve section names, line numbers and placeholders <code>{a}</code> and <code>{b}</code>. Edit the text after the equals sign. For example, in the existing <code>[test_mode]</code> section use this English variant.</p>
+<div class="snippet"><div class="cap"><span>AI chat</span><button type="button" class="copy">Copy</button></div><pre><code class="language-ini">1.en=[You turned on cheats just to beat me?|Can I borrow those cheats for a minute?]
+</code></pre></div>
+<p><code>[hello]</code> handles greetings, <code>[clash]</code> and <code>[unit_hit]</code> combat, <code>[help]</code> requests and <code>[miners_talk]</code> miners. <code>[poker]</code> and <code>[groups]</code> cover small talk and formations. <code>[lead]</code> and <code>[tail]</code> supply openings and endings. Adding an index creates no new trigger. Test-mode comments require a human opponent using that mode and can appear at most once per match. <code>.mildZh</code> and <code>.mildEn</code> supply variants with profanity off. Blank entries fall back to built-in lines. Each machine displays local text, so distribute the same file for consistent dialogue. Search <code>NexGen.log</code> for <code>NCHAT AIChat.ini entries=</code>. Use <code>Diagnostics=yes</code> to inspect individual messages.</p>
+</section>
+<section id="13-a-new-country" data-num="13"><h2><span class="number">13</span> A new country</h2>
+<p>Suppose <code>Example</code> joins <code>Nod</code>. It keeps Soviet power, Barracks and MCV, replaces the factory with <code>FACTX</code> and the miner with <code>MINX</code>, and gains <code>XTNK</code>. These names illustrate where IDs go. Register them in the game first.</p>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Edit</th>
+<th>Verify</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Step">1</td>
+<td data-key="Edit">Register <code>Example</code> and <code>Side=Nod</code> in game and merged rules. Set permissions, prerequisites, factories and unloading relationships. Insert the country at the right lobby index.</td>
+<td data-key="Verify">Select the country manually and build all three new types.</td>
+</tr>
+<tr>
+<td data-key="Step">2</td>
+<td data-key="Edit">Set <code>WarFactory=FACTX</code> and <code>Miner=MINX</code> only under <code>[Roles.Example]</code> in <code>UnitRoles.ini</code>.</td>
+<td data-key="Verify">Other Soviets still use <code>NAWEAP</code> and <code>HARV</code>.</td>
+</tr>
+<tr>
+<td data-key="Step">3</td>
+<td data-key="Edit">Generic opening roles can inherit <code>Nod</code> in <code>ModeSelect</code>. If recovery names the old factory, copy the entire tab to <code>Example</code> and change <code>NAWEAP:keep1</code> in <code>SellOrder</code> to <code>FACTX:keep1</code>.</td>
+<td data-key="Verify">Both starting budgets reach the new factory.</td>
+</tr>
+<tr>
+<td data-key="Step">4</td>
+<td data-key="Edit">Copy <code>Nod</code> to <code>Example</code> in <code>DevMode</code> and replace the factory row. Update extension, repair and sale lists in <code>NexGen.ini</code>. Add <code>MINX</code> to <code>StandardMinerTypes</code>.</td>
+<td data-key="Verify">The factory is placed and repaired. The miner finds ore and delivers income.</td>
+</tr>
+<tr>
+<td data-key="Step">5</td>
+<td data-key="Edit">On <code>Miners</code> in <code>CounterProduction</code>, copy the Soviet row with <code>Countries</code> set to just <code>Example</code> and <code>ID</code> to <code>MINX</code>. Keep <code>Nod</code> for unchanged counters.</td>
+<td data-key="Verify">With funds and ore available, a lost miner gets replaced.</td>
+</tr>
+<tr>
+<td data-key="Step">6</td>
+<td data-key="Edit">In both <code>UnitScore</code> and <code>Maneuver</code> copy the whole <code>Nod</code> tab to <code>Example</code>, replace the old miner with <code>MINX</code> and add the tank from steps 08–09.</td>
+<td data-key="Verify">The new tank fights while the miner keeps mining.</td>
+</tr>
+<tr>
+<td data-key="Step">7</td>
+<td data-key="Edit">Inherit <code>Nod</code> in <code>Defense</code> and <code>SpecialTasks</code>. To recognize the tank, copy the entire <code>AntiRush</code> column onto the country sheet and add <code>XTNK</code> to <code>Types</code>. Check other countries that will face it too.</td>
+<td data-key="Verify">The new mission triggers and other Soviet missions remain available.</td>
+</tr>
+<tr>
+<td data-key="Step">8</td>
+<td data-key="Edit">Update each applicable difficulty override. Retest stock Russia and Iraq.</td>
+<td data-key="Verify">Old and new countries work and each level loads the intended files.</td>
+</tr>
+</tbody></table></div>
+<p>For a <strong>new side</strong>, register the side and its countries in the game and merged file. In each of the seven workbooks copy the closest side sheet under the new side ID. Keep supported buildings, units and actions. Verify basic roles from step 04 and include each country in a suitable <code>Miners</code> row. Watch for three hard-coded cases.</p>
+<ul>
+<li><strong>Captures and garrisons.</strong> One infantry-production wait check looks specifically for <code>NAHAND</code>, <code>GAPILE</code> and <code>YABRCK</code>. Test both missions with a new Barracks even if it already trains infantry.</li>
+<li><strong>Aircraft.</strong> Special production calculations refer to <code>BEAG</code> and <code>ORCA</code> and read <code>NumberOfDocks</code> on <code>GAAIRC</code> and <code>AMRADR</code>. <code>FTRMOV</code> only sets a combat role. Verify production separately.</li>
+<li><strong>Slave Miners.</strong> Generic detection can use deployment links, but development also counts <code>SMIN</code> and <code>YAREFN</code> together explicitly. Check for duplicate replacements in both states after renaming.</li>
+</ul>
+<p>If a check fails because an ID is hard-coded, review the matching source condition. Increasing the production score leaves the ID mismatch in place.</p>
+</section>
+<section id="14-match-verification" data-num="14"><h2><span class="number">14</span> Match verification</h2>
+<ol>
+<li>Launch <code>Launch.bat</code> in the test copy. Pick skirmish, a plain land map with ore and a connected route, fixed starts and countries, ordinary tech and one Standard AI. Start with enough cash for the opening, then try the low-budget order.</li>
+<li>Enable full map visibility, the money display for all players and replay saving. Disable test mode. It changes damage between humans and AI and can block mind control, lifting, parasites and chrono erasure.</li>
+<li>Hold fire initially. Watch deployment, construction, deliveries and production. Approach the base to test defenses. Build real aircraft to test AA. Pick a map with derricks for captures. Change one thing at a time and keep the original file.</li>
+<li>Return to the lobby and find the match files by modification time. Replays store match data. Capture video and audio separately if needed.</li>
+</ol>
+<h3 id="read-these-logs-in-order">Read these logs in order</h3>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Search for</th>
+<th>What it tells you</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Location"><code>YURI\Client\RA2AI\Logs\launcher.log</code></td>
+<td data-key="Search for"><code>SESSION START</code>, <code>bot=true</code>, <code>Rust AI PID</code></td>
+<td data-key="What it tells you">Whether the decision process started. On a multiplayer guest, <code>bot=false</code> can be normal.</td>
+</tr>
+<tr>
+<td data-key="Location">Newest <code>*-bot.log</code> in the same directory</td>
+<td data-key="Search for"><code>connected</code>, <code>ready f=</code>, <code>books h=</code>, the next line of file names and <code>actors</code></td>
+<td data-key="What it tells you">Connection, house, country, difficulty and the seven loaded files</td>
+</tr>
+<tr>
+<td data-key="Location"><code>YURI\NexGen.log</code></td>
+<td data-key="Search for"><code>NexGen.dll</code>, <code>AI难度套用</code> (difficulty applied), <code>NTECH config</code>, <code>NMIN assign</code>, <code>NMIN unloaded</code></td>
+<td data-key="What it tells you">Game extension, multipliers, cross-tech, miner orders and unloading. Temporarily enable <code>MinerDecisionLog</code> and <code>DockTrace</code> for more detail.</td>
+</tr>
+</tbody></table></div>
+<p>A Standard Iraq match from this release logged the following lines, followed by per-module load status.</p>
+<div class="snippet"><div class="cap"><span>Match log</span><button type="button" class="copy">Copy</button></div><pre><code class="language-text">books h=1 country=Arabs level=Normal
+Normal ModeSelect.xlsx,DevMode.xlsx,UnitScore.xlsx,CounterProduction.xlsx,Maneuver.xlsx,SpecialTasks.xlsx,Defense.xlsx
+</code></pre></div>
+<p>House <code>h=1</code> loaded the seven shared files. <code>books</code> identifies files. Use step 05 to determine the sheets. Search <code>#1 cash=</code> for cash and units and <code>立回 h1</code> for roles and formations. <code>error=None</code> means that module reported no load error. For <code>error=Some</code>, <code>retained</code> or <code>ERROR</code>, check the named file and reason. Production and counter workbooks load together. An error in either can prevent both changes from taking effect. After <code>sent</code> or <code>ok</code>, check later state for actual placement, production, unloading and damage.</p>
+<p>With replays enabled, <code>YURI\Client\RA2AI\Records\&lt;match-id&gt;\</code> typically includes <code>map.ini</code>, <code>spawn.ini</code>, the match workbooks, logs, <code>manifest.json</code> and <code>record.pb.gz</code>. Also keep the matching base rules, <code>UnitRoles.ini</code> and a change list. The replay directory contains only part of the mod.</p>
+<h3 id="release-checklist">Release checklist</h3>
+<div class="done"><span id="count" aria-live="polite">Release checklist</span><button id="clear" type="button">Reset</button></div><ul class="tasks">
+<li><label><input type="checkbox" value="1"><span>The same country deploys, powers up and reaches a War Factory with both ordinary and low starting cash.</span></label></li>
+<li><label><input type="checkbox" value="2"><span>A miner unloads at least once and is replaced as configured after a loss. Mining-free modes continue developing.</span></label></li>
+<li><label><input type="checkbox" value="3"><span>The target unit leaves the factory, assembles, moves out and fires. Miners stay out of combat formations.</span></label></li>
+<li><label><input type="checkbox" value="4"><span>Enemy aircraft trigger AA and towers are placed. Key missions and superweapons produce visible results.</span></label></li>
+<li><label><input type="checkbox" value="5"><span>Every selectable country has been tried, with files and multipliers checked by difficulty. Test naval, island and joint tactics where supported.</span></label></li>
+<li><label><input type="checkbox" value="6"><span>A fresh match in the exported player copy behaves like the development copy. Test multiplayer separately in step 16.</span></label></li>
+</ul>
+</section>
+<section id="15-rules-package" data-num="15"><h2><span class="number">15</span> Rules package</h2>
+<p>Keep <code>data\rulesmd.ini</code> for development. If you can publish the complete text, include it and go to step 16. To distribute a compact AI rules file, start from the <strong>verified development copy</strong>.</p>
+<ol>
+<li>Close the game and lobby. Duplicate the test directory as <code>D:\MyMod\Player</code>. Keep the development copy’s plain-text rules.</li>
+<li>In <code>D:\MyMod\Test</code> confirm <a href="ExportRules.ps1">ExportRules.ps1</a>, <code>bot</code>, <code>data</code> and <code>mp-files.json</code> are siblings. Enter <code>powershell</code> in File Explorer’s address bar to open a prompt there.</li>
+<li>For the layout in step 03, run the command below. The output directory must be new. A failed attempt can leave an empty directory, so use a fresh name such as <code>Export v2</code> for a retry.</li>
+</ol>
+<div class="snippet"><div class="cap"><span>PowerShell</span><button type="button" class="copy">Copy</button></div><pre><code class="language-powershell">.\ExportRules.ps1 -Rules '.\data\rulesmd.ini' -OutputDirectory '..\Export v1'
+</code></pre></div>
+<ol start="4">
+<li>Open <code>Export v1</code> beside the test directory. Back up the player manifest outside the player copy and copy the two files into these locations, preserving the layout.</li>
+</ol>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>Exported file</th>
+<th>Destination</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Exported file"><code>Export v1\data\NexGen.rules</code></td>
+<td data-key="Destination"><code>Player\data\NexGen.rules</code></td>
+</tr>
+<tr>
+<td data-key="Exported file"><code>Export v1\mp-files.json</code></td>
+<td data-key="Destination"><code>Player\mp-files.json</code></td>
+</tr>
+</tbody></table></div>
+<ol start="5">
+<li>Move <code>Player\data\rulesmd.ini</code> outside the player copy. Keep all game MIX files, required loose rules, assets and maps. For a MIX-based release check <code>Player\YURI\rulesmd.ini</code> for stray test overrides. Keep it if the game requires it.</li>
+<li>Start the player copy and rerun the key checks in step 14. Exit and verify the manifest. If building types or footprints changed, check the <code>YURI\nx_footprints.txt</code> written by the game after an actual run.</li>
+</ol>
+<p class="callout note"><strong>Export scope.</strong> The script compresses the supplied complete rules for the AI, marks <code>data/rulesmd.ini</code> as <code>-</code>, records the digest of <code>data/NexGen.rules</code> and appends <code>-pack</code> to the version. Package the game separately and update other workbook, INI, DLL and MIX entries yourself. Unit names and some values remain recoverable from the package. Review the player copy for readable files before release.</p>
+</section>
+<section id="16-multiplayer-release" data-num="16"><h2><span class="number">16</span> Multiplayer release</h2>
+<h3 id="two-file-checks">Two file checks</h3>
+<ul>
+<li><strong><code>CheckVersion.bat</code></strong> compares local files with <a href="mp-files.json">mp-files.json</a>. Each relative path maps to its SHA-256 digest. <code>-</code> means the file should be absent. New files outside the list go unchecked.</li>
+<li><strong>The lobby</strong> also uses <a href="YURI/Resources/FHCConfig.ini">FHCConfig.ini</a>. Append shared mod assets under <code>[FilenameList]</code> using an unused number, for example <code>52=MyMod.mix</code> after 51. These paths start at <code>YURI</code>. Include new files in the author manifest too. Change <code>LocalVersion</code> in <a href="YURI/Resources/ClientDefinitions.ini">ClientDefinitions.ini</a> to update the lobby’s displayed version. The JSON version affects a separate check.</li>
+</ul>
+<h3 id="update-only-reviewed-files">Update only reviewed files</h3>
+<ol>
+<li>Run <code>CheckVersion.bat</code> in the <strong>player copy</strong>. Reconcile each difference with an intentional edit. Investigate unfamiliar DLLs, missing workbooks and unexpected loose rules. Even a clean check can miss newly added resources outside the manifest.</li>
+<li>If the exported base package is the only change and verification passes, continue to the two-machine test. Otherwise back up the manifest outside the player copy and open PowerShell in the <strong>player copy root</strong>.</li>
+<li>Edit the three variables at the top of this block before running it. It writes a separate <code>mp-files.review.json</code> for inspection and leaves the current manifest in place.</li>
+</ol>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>What to set</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Variable"><code>$version</code></td>
+<td data-key="What to set">Release name such as <code>MyMod-1.0</code></td>
+</tr>
+<tr>
+<td data-key="Variable"><code>$changed</code></td>
+<td data-key="What to set">Confirmed added or edited files. The example includes two workbooks. Add paths such as <code>'YURI/UnitRoles.ini'</code> and <code>'YURI/Resources/FHCConfig.ini'</code> if changed. Separate entries with commas and use forward slashes.</td>
+</tr>
+<tr>
+<td data-key="Variable"><code>$removed</code></td>
+<td data-key="What to set">Intentionally removed optional files, for example <code>@('YURI/UnitScore_Normal.xlsx')</code>. Leave <code>@()</code> for none.</td>
+</tr>
+</tbody></table></div>
+<p><strong>For edits to <code>YURI/NexGen.ini</code></strong>, restore the six original <code>[Chat]</code> lines exactly in the player copy before calculating a plain file digest. The checker normalizes personal preferences to <code>Enabled=yes</code>, <code>Language=zh</code>, <code>StrongLanguage=yes</code>, <code>Diagnostics=no</code>, <code>HotkeyHints=yes</code> and <code>MatchEvents=yes</code>. Personal chat preferences alone need no manifest update. Stock core verification also excludes <code>AIChat.ini</code>.</p>
+<div class="snippet"><div class="cap"><span>PowerShell</span><button type="button" class="copy">Copy</button></div><pre><code class="language-powershell">&amp; {
+    $ErrorActionPreference = 'Stop'
+    $version = 'MyMod-1.0'
+    $changed = @('YURI/UnitScore.xlsx', 'YURI/Maneuver.xlsx')
+    $removed = @()
+
+    $root = (Get-Location).Path
+    $out = Join-Path $root 'mp-files.review.json'
+    if (Test-Path -LiteralPath $out) { throw 'Review the previous output file first.' }
+    $m = Get-Content -LiteralPath '.\mp-files.json' -Raw -Encoding UTF8 |
+        ConvertFrom-Json
+    $m.version = $version
+    foreach ($name in ($changed + $removed)) {
+        if ($name -notmatch '^(YURI|bot|data)/' -or $name -match '\\|:|\.\.') {
+            throw "Check the relative path $name"
+        }
+        $p = Join-Path $root $name
+        if ($name -in $removed) {
+            if (Test-Path -LiteralPath $p) { throw "File still present at $name" }
+            $value = '-'
+        } else {
+            $value = (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant()
+        }
+        $m.files | Add-Member -MemberType NoteProperty -Name $name -Value $value -Force
+        Write-Output "$name  $value"
+    }
+    $json = $m | ConvertTo-Json -Depth 5
+    [IO.File]::WriteAllText($out, $json, [Text.UTF8Encoding]::new($false))
+    Write-Output "Review $out"
+}
+</code></pre></div>
+<ol start="4">
+<li>Check the new version and affected paths in a text editor. After review, move the old <code>mp-files.json</code> outside the player copy and rename <code>mp-files.review.json</code> to <code>mp-files.json</code>. Show file extensions to catch an extra <code>.json</code> or <code>.txt</code>.</li>
+<li>Run <code>CheckVersion.bat</code> again. Look for <code>联机核心文件核对通过</code> (core multiplayer files verified). Investigate any remaining paths. Adding assets can raise the count above 116. Compare verification codes even when version labels match. Use the stock code only for the original installation.</li>
+</ol>
+<h3 id="test-the-same-player-build-on-both-machines">Test the same player build on both machines</h3>
+<ol>
+<li>Retain the layout from step 01. Remove personal records, test replays, saves, account settings, old manifest backups and private source material from the distribution copy. Extract the finished archive to an empty folder and retest launch and verification.</li>
+<li>Use the same finished build on host and guest. Check that both pass and codes match. Also compare maps and unlisted assets. Choose distinct nicknames, close editors and join the room. Avoid one-sided configuration changes during play.</li>
+<li>Start on LAN with one AI of the target country. The host runs the AI and guests follow synchronized commands. Compare the opening, first new vehicle, combat and final result. The host must stay until the end, even after defeat, because this version has no host migration. Human-only games skip the AI process.</li>
+<li>For public play, also test in a real CnCNet room. Record both versions, codes, map, countries, difficulty and replays. A LAN result covers only that LAN test.</li>
+</ol>
+<h3 id="updates-and-rollback">Updates and rollback</h3>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Repeat these steps</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Change">Base rules, countries, tech tree, weapons or armor</td>
+<td data-key="Repeat these steps">Update the game and merged file. Re-export packaged rules, refresh the manifest and retest.</td>
+</tr>
+<tr>
+<td data-key="Change">AI workbooks or INIs only</td>
+<td data-key="Repeat these steps">Copy the changed files into the player build, update manifest entries and start a new match. The base export can stay.</td>
+</tr>
+<tr>
+<td data-key="Change">One map</td>
+<td data-key="Repeat these steps">Usually keep the base export. Match the map on both ends and check overrides. Update its digest if listed.</td>
+</tr>
+<tr>
+<td data-key="Change">Add or remove a difficulty workbook</td>
+<td data-key="Repeat these steps">Update its digest or <code>-</code>. Check <code>books h=</code> and the following file list.</td>
+</tr>
+<tr>
+<td data-key="Change">A regression</td>
+<td data-key="Repeat these steps">Retain logs and replay. Restore the complete last verified game, rules, configuration and manifest together. Retry the same opening.</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="17-troubleshooting" data-num="17"><h2><span class="number">17</span> Troubleshooting</h2>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Check first</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-key="Symptom">Lobby opens but the game exits on launch</td>
+<td data-key="Check first">Replaced launcher or extensions, missing shared workbooks</td>
+<td data-key="Next step">Run the startup check below, then read <code>YURI\Client\client.log</code> and <code>launcher.log</code>.</td>
+</tr>
+<tr>
+<td data-key="Symptom">Port in use</td>
+<td data-key="Check first">Previous match still running</td>
+<td data-key="Next step">Close the old match normally. The host uses local port 14521. Leave router settings alone.</td>
+</tr>
+<tr>
+<td data-key="Symptom">AI completely idle</td>
+<td data-key="Check first">AI slot, host <code>bot=true</code>, <code>Rust AI PID</code>, <code>ready</code>, <code>actors</code></td>
+<td data-key="Next step">Check entry point and dependencies if it failed to start. Once connected, inspect country, mode sheet and settlement.</td>
+</tr>
+<tr>
+<td data-key="Symptom">Wrong country, possibly only with random selection</td>
+<td data-key="Check first"><code>Sides</code> order, <code>RandomSelectors</code>, disabled indices</td>
+<td data-key="Next step">Compare <code>spawn.ini</code> and <code>country=</code>. Check for forced countries in the map.</td>
+</tr>
+<tr>
+<td data-key="Symptom">MCV never deploys</td>
+<td data-key="Check first"><code>MCV</code>, <code>Yard</code>, <code>DeploysInto</code>, <code>InitialSettlement</code></td>
+<td data-key="Next step">Try deploying in place on flat terrain. Verify footprint and starting point.</td>
+</tr>
+<tr>
+<td data-key="Symptom">Opening stalls</td>
+<td data-key="Check first">Both <code>Order</code> lists, current funds, power and preferred building</td>
+<td data-key="Next step">Build it manually as that country. Check permissions, prerequisites, sites and room restrictions.</td>
+</tr>
+<tr>
+<td data-key="Symptom">Development stops after the factory</td>
+<td data-key="Check first"><code>Else → ScoreBuild</code> and eligible positive building scores</td>
+<td data-key="Next step">Check empty sheets, ID case, caps and available prerequisites.</td>
+</tr>
+<tr>
+<td data-key="Symptom">Only the initial free miner appears</td>
+<td data-key="Check first"><code>Miners.Countries</code>, <code>FieldLimit</code>, <code>SurvivalPressure</code> and difficulty</td>
+<td data-key="Next step">Check the preferred vehicle and factory permissions. Stock Hard issues no regular miner orders.</td>
+</tr>
+<tr>
+<td data-key="Symptom">Miner produces no income</td>
+<td data-key="Check first">Vehicle class, docking entrance and matching refinery</td>
+<td data-key="Next step">Use <code>NMIN assign</code> and <code>NMIN unloaded</code> to distinguish missing orders, blocked entrances and docking failures.</td>
+</tr>
+<tr>
+<td data-key="Symptom">New tank in the workbook but absent on the field</td>
+<td data-key="Check first">Loaded file and sheet, <code>BaseScore</code>, <code>Bonus</code> and caps</td>
+<td data-key="Next step">Check land access, mission and counter orders, and actual factory delivery.</td>
+</tr>
+<tr>
+<td data-key="Symptom">Vehicles stay home</td>
+<td data-key="Check first"><code>Role</code>, <code>MinCount</code>, <code>NestRole</code> and mission ownership</td>
+<td data-key="Next step">Search <code>立回 h</code> for roles and formations. Check reachable, attackable targets.</td>
+</tr>
+<tr>
+<td data-key="Symptom">Other units lose tactics after one country edit</td>
+<td data-key="Check first">A one-row country sheet</td>
+<td data-key="Next step">Copy the full side sheet as in step 05. Apply the separate merge rules for defenses and missions.</td>
+</tr>
+<tr>
+<td data-key="Symptom">Old strategy persists</td>
+<td data-key="Check first"><code>books h=</code>, <code>error=Some</code> and <code>retained</code></td>
+<td data-key="Next step">Check level, headers, duplicate IDs, Excel formulas and file format. Save, close and restart.</td>
+</tr>
+<tr>
+<td data-key="Symptom"><code>overlapping</code> or <code>missing survival pressure</code></td>
+<td data-key="Check first">Overlapping counter ranges or missing <code>Rules</code> pressure entries</td>
+<td data-key="Next step">Restore shared sheets, retain full headers and adjust one band at a time.</td>
+</tr>
+<tr>
+<td data-key="Symptom">Mission never happens</td>
+<td data-key="Check first"><code>Settings</code>, action, target, chance and triggers</td>
+<td data-key="Next step">Test with probability 1, zero window and a valid target.</td>
+</tr>
+<tr>
+<td data-key="Symptom">Export reports <code>Expected a complete MOD rules file</code> or <code>Flatten</code></td>
+<td data-key="Check first">Missing sections or unresolved includes</td>
+<td data-key="Next step">Flatten includes and inheritance in step 03. Use a new output folder.</td>
+</tr>
+<tr>
+<td data-key="Symptom">Local check passes but lobby reports a mismatch</td>
+<td data-key="Check first">Lobby version, <code>FHCConfig.ini</code>, options, map and unlisted assets</td>
+<td data-key="Next step">Align both installations to the same release. Reopen the lobby and rejoin.</td>
+</tr>
+</tbody></table></div>
+<h3 id="optional-startup-check">Optional startup check</h3>
+<p>After launching at least once through this copy’s lobby, confirm that <code>YURI\spawn.ini</code> and the map remain. Exit the match. Run these lines in PowerShell from the copy’s root. The check writes a report to your temporary directory without starting a match.</p>
+<div class="snippet"><div class="cap"><span>PowerShell</span><button type="button" class="copy">Copy</button></div><pre><code class="language-powershell">$report = Join-Path $env:TEMP ("NexGen-" + [guid]::NewGuid() + ".txt")
+Start-Process -FilePath '.\YURI\RA2AI.Game.exe' -WindowStyle Hidden -Wait -ArgumentList '--check-only','--report',('"' + $report + '"')
+Get-Content -LiteralPath $report -Encoding UTF8
+</code></pre></div>
+<p><code>PASS</code> covers the checked files, room parameters, map path and port. Validate workbook strategy separately in a match. For <code>FAIL</code>, address the named issue first. Regenerate missing <code>spawn.ini</code> through the lobby.</p>
+<h3 id="asking-for-help">Asking for help</h3>
+<p>Supply logs, the replay and the relevant modified rows from one match. Review player names, local paths and other private information before sharing. Include the following details.</p>
+<div class="snippet"><div class="cap"><span>Report template</span><button type="button" class="copy">Copy</button></div><pre><code class="language-text">Game version and verification code =
+Map, mode, starting cash and key room options =
+AI country ID, difficulty and start position =
+Changed files, sheets, IDs or mission columns =
+Expected behavior =
+Observed behavior and earliest frame or step =
+Reproduces after restoring the last working configuration =
+</code></pre></div>
+</section></article>
+<footer><a href="#top">Back to top ↑</a><a href="ModdingGuide.md">Markdown source</a></footer>
+</main>
+</div>
+<script>const sheetData={"countries":[["USA","Americans","GDI"],["Korea","Alliance","GDI"],["France","French","GDI"],["Germany","Germans","GDI"],["Britain","British","GDI"],["Libya","Africans","Nod"],["Iraq","Arabs","Nod"],["Cuba","Confederation","Nod"],["Russia","Russians","Nod"],["Yuri","YuriCountry","ThirdSide"]],"files":{"CounterProduction.xlsx":["Rules","Arabs","Nod","Miners","YuriCountry","GDI"],"CounterProduction_Hard.xlsx":["Rules","Default","Miners"],"Defense.xlsx":["Settings","Arabs","Nod","YuriCountry","GDI","French"],"Defense_Hard.xlsx":["Settings","Default"],"DevMode.xlsx":["Rules","Arabs","Nod","Dictionary","YuriCountry","GDI","Americans","French","Alliance","SeaScoring"],"DevMode_Hard.xlsx":["Default","SeaScoring"],"Maneuver.xlsx":["Maneuver","Default","Arabs","Nod","YuriCountry","GDI","French"],"Maneuver_Hard.xlsx":["Maneuver","Default"],"ModeSelect.xlsx":["Arabs","Nod","Dictionary","YuriCountry","GDI","French"],"ModeSelect_Hard.xlsx":["Default"],"SpecialTasks.xlsx":["Settings","Arabs","Nod","YuriCountry","GDI"],"SpecialTasks_Hard.xlsx":["Settings","Default"],"UnitScore.xlsx":["Arabs","Nod","YuriCountry","GDI","French","Passengers","British","Alliance"],"UnitScore_Hard.xlsx":["Default","Passengers"]},"miners":{"CounterProduction.xlsx":[["Africans,Arabs,Confederation,Russians","HARV"],["YuriCountry","SMIN"],["British,French,Germans,Americans,Alliance","CMIN"]],"CounterProduction_Hard.xlsx":[]}};
+'use strict';
+const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
+const elem=(tag,s='',cls='')=>{let node=document.createElement(tag);node.textContent=s;if(cls)node.className=cls;return node};
+function cellWrap(t){for(const td of t.querySelectorAll('td')){const inner=elem('div','','cell');inner.append(...td.childNodes);td.append(inner)}}
+cellWrap($('article'));
+const registry=sheetData.countries, files=sheetData.files;
+const country=$('#country'),level=$('#level');
+registry.forEach(([name,id,side],i)=>country.add(new Option(name+' · '+id,i)));
+country.value='6';
+function choose(){
+ const idx=Number(country.value),[name,id,side]=registry[idx],hard=level.value==='Hard';
+ const list=['ModeSelect','DevMode','UnitScore','CounterProduction','Maneuver','Defense','SpecialTasks'];
+ const names=['Opening','Development','Production','Counters','Tactics','Defenses','Missions'];
+ const table=elem('table');
+ const hr=table.createTHead().insertRow(),body=table.createTBody(),heads=['Behavior','File in YURI','Sheet selection'];
+ heads.forEach(n=>hr.append(elem('th',n)));
+ let extra='';
+ list.forEach((b,i)=>{
+   const special=b+'_'+level.value+'.xlsx',fn=files[special]?special:b+'.xlsx',pages=files[fn];
+   const has=s=>pages.includes(s);
+   const chosen=[id,side,'Default'].find(has);
+   let guide=chosen||'No match';
+   if(i===3){
+     const miner=sheetData.miners[fn].find(x=>x[0].split(',').includes(id));
+     extra=miner?'Miner replacements use the Miners sheet. Current vehicle ID is '+miner[1]+'.':'The Miners sheet has headers only. No regular miner replacements.';
+     if(hard)guide+=' (headers only)';
+   }
+   if(i===4&&chosen!=='Default'&&has('Default'))guide+='. Look up missing units in Default.';
+   if(i>4)guide=['Default',side,id].filter(has).join(' → ');
+   const tr=body.insertRow(),link=elem('a',fn);
+   link.setAttribute('href','YURI/'+fn);link.setAttribute('title','YURI/'+fn);
+   [names[i],link,guide].forEach((value,j)=>{const node=tr.insertCell();node.dataset.key=heads[j];node.append(value)});
+ });
+ cellWrap(table);
+ const grid=elem('div','','grid');grid.append(table);
+ const summary=elem('p',name+' · '+id+' / '+side+' · Lobby index '+idx,'what');
+ const note=elem('p',extra+(hard?' This level uses seven dedicated workbooks.':' Arrows indicate a merge. Later entries replace earlier matches.'));
+ $('#result').replaceChildren(summary,grid,note);
+}
+choose();country.onchange=level.onchange=choose;
+const all=$$('article section'),links=$$('.index'),nav=$('nav');
+let last=-1,raf=0;
+function indicate(){
+ raf=0;let current=0;
+ all.slice(1).forEach((s,i)=>{if(s.getBoundingClientRect().top<127)current=i});
+ if(current===last)return;
+ last=current;
+ links.forEach((e,i)=>{if(current===i)e.setAttribute('aria-current','location');else e.removeAttribute('aria-current')});
+ const a=links[current],rail=$('#rail');
+ if(rail.clientWidth&&a.clientHeight&&document.activeElement!==$('#query')){
+  const y=a.offsetTop-rail.scrollTop;
+  if(y<8||y+a.clientHeight>rail.clientHeight-8)rail.scrollTop=Math.max(0,a.offsetTop-rail.clientHeight*.48);
+ }
+}
+window.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(indicate)},{passive:true});indicate();
+function menu(open){
+ document.body.classList.toggle('open',open);
+ $('#menu').setAttribute('aria-expanded',String(open));$('#menu').setAttribute('aria-label',open?'Close navigation':'Open navigation');
+ if(open){last=-1;indicate()}
+}
+$('#menu').onclick=()=>menu(!document.body.classList.contains('open'));
+$('#shade').onclick=()=>menu(false);
+$$('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>menu(false)));
+$('#print').onclick=()=>window.print();
+const query=$('#query'),hits=$('#hits');
+const clean=s=>s.replace(/\s+/g,' ').trim();
+let passages=$$('article h2,article h3,article p,article li,article tbody tr,article pre').filter(e=>!e.closest('.lookup')).map((e,i)=>{
+ if(!e.id)e.id='read-'+i;
+ const s=e.closest('section'),h=s.querySelector('h2');
+ const raw=e.tagName==='TR'?[...e.cells].map(x=>x.textContent).join(' '):e.textContent;
+ return {e,title:h?h.textContent:'Start',text:clean(raw)};
+});
+function search(){
+ const q=query.value.trim().toLowerCase();
+ nav.hidden=!!q;hits.hidden=!q;hits.replaceChildren();
+ if(!q){last=-1;indicate();return}
+ $('#rail').scrollTop=0;
+ const pool=passages.filter(r=>r.text.toLowerCase().includes(q));
+ let cap=pool.length>60?', first 60 shown':'';
+ hits.append(elem('div',pool.length?(pool.length+' match'+(pool.length===1?'':'es')+cap):'No matches. Try a unit ID or file name.'));
+ for(const row of pool.slice(0,60)){
+   const i=row.text.toLowerCase().indexOf(q),a=elem('a'),p=elem('span');
+   a.href='#'+row.e.id;
+   p.append((i>17?'…':'')+row.text.slice(Math.max(0,i-17),i),elem('mark',row.text.slice(i,i+q.length)),row.text.slice(i+q.length,i+q.length+37)+(row.text.length>i+q.length+37?'…':''));
+   a.append(elem('strong',row.title.replace(/^(\d\d)/,'$1 ')),p);
+   a.onclick=(event)=>{event.preventDefault();menu(false);row.e.scrollIntoView({block:'center'});row.e.classList.remove('found');void row.e.offsetWidth;row.e.classList.add('found')};
+   hits.append(a);
+ }
+}
+query.oninput=search;
+query.onkeydown=e=>{if(e.key==='Enter'&&hits.querySelector('a'))hits.querySelector('a').click()};
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){if(query.value){query.value='';search()}else menu(false)}
+});
+const checks=$$('.tasks input'),key='nexgen-guide-0101-rush-checks';
+function tally(){
+ const value=checks.filter(x=>x.checked).length;
+ $('#count').textContent=value+' / '+checks.length+' checked';
+ $('#tally').textContent=value+' / '+checks.length;
+ $('progress').value=value;
+ try{localStorage.setItem(key,JSON.stringify(checks.map(x=>x.checked)))}catch{}
+}
+try{const state=JSON.parse(localStorage.getItem(key));if(Array.isArray(state))checks.forEach((c,i)=>c.checked=state[i]===true)}catch{}
+checks.forEach(c=>c.onchange=tally);tally();
+$('#clear').onclick=()=>{checks.forEach(c=>c.checked=false);tally()};
+$$('.copy').forEach(btn=>btn.onclick=async()=>{
+ const code=btn.closest('.snippet').querySelector('pre');
+ const txt=code.textContent.trimEnd();let ok=false;
+ try{await navigator.clipboard.writeText(txt);ok=true}catch{
+  const selection=getSelection(),r=document.createRange();r.selectNodeContents(code);
+  selection.removeAllRanges();selection.addRange(r);
+  try{ok=document.execCommand('copy')}catch{}
+  if(ok)selection.removeAllRanges();
+ }
+ btn.textContent=ok?'Copied':'Copy manually';setTimeout(()=>btn.textContent='Copy',1600);
+});
+// Keep the current chapter or workbook lookup when switching languages.
+const altGuide = document.querySelector('.language');
+const altFile = altGuide.getAttribute('href');
+const altChapters = ["先看你改了什么","01-留一份能退回去的原版","02-先让玩家玩到你的改动","03-把同一份规则交给电脑","04-确认国家和基础单位的身份","05-先找对文件再找对页","06-从基地车展开到第一座重工","07-让基地继续发展","08-让电脑造你想要的兵","09-让造出来的部队会打仗","10-让电脑造防御塔和用超武","11-教电脑做特殊任务","12-按玩法补齐难度和特殊机制","13-照着接一个新国家","14-开一局看电脑到底做了什么","15-制作玩家用的规则包","16-更新联机清单并发给玩家","17-按现象排查"];
+const params = new URLSearchParams(location.search);
+if (registry.some(([,id])=>id===params.get('country')) && ['Easy','Normal','Hard'].includes(params.get('level'))) {
+ country.value=String(registry.findIndex(([,id])=>id===params.get('country')));
+ level.value=params.get('level');
+ choose();
+}
+function updateLanguageLink(){
+ const box=$('#lookup').getBoundingClientRect();
+ const viewingLookup=box.top<160 && box.bottom>125;
+ const anchor=viewingLookup?'lookup':(all[1].getBoundingClientRect().top<127?altChapters[last]:'top');
+ const selection=(viewingLookup||country.value!=='6'||level.value!=='Normal')?'?country='+encodeURIComponent(registry[country.value][1])+'&level='+level.value:'';
+ altGuide.setAttribute('href',altFile+selection+'#'+anchor);
+}
+let pending=0;
+updateLanguageLink();
+window.addEventListener('scroll',()=>{if(!pending)pending=requestAnimationFrame(()=>{pending=0;updateLanguageLink()})},{passive:true});
+window.addEventListener('resize',updateLanguageLink);
+country.addEventListener('change',updateLanguageLink);
+level.addEventListener('change',updateLanguageLink);
+</script>
+</body>
+</html>

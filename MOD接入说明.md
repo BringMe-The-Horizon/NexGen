@@ -1,5 +1,7 @@
 # 让 NexGen 电脑玩你的 MOD
 
+**简体中文** · [English](ModdingGuide.md) · [项目首页](README.md)
+
 适用于 **NexGen-0101-rush · Rust 版**。写给第一次接入的 MOD 作者。改配置用文本编辑器和能保存 `.xlsx` 的表格软件。发布命令可以直接复制。
 
 [打开可搜索的离线版，按国家和难度查表](MOD接入说明.html)
