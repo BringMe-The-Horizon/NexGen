@@ -1,4 +1,4 @@
-# AI 设计表
+# 说明书们
 
 **简体中文** · [English](../Design/) · [项目首页](../README.md) · [MOD 接入手册](../MOD接入说明.md)
 

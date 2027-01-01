@@ -28,7 +28,7 @@ To teach the AI to use a new tank, follow the [Rhino Tank example](ModdingGuide.
 | Base defenses | [Defense](YURI/Defense.xlsx) | [Defense_Hard](YURI/Defense_Hard.xlsx) |
 | Special missions | [SpecialTasks](YURI/SpecialTasks.xlsx) | [SpecialTasks_Hard](YURI/SpecialTasks_Hard.xlsx) |
 
-**Edit the files in [YURI](YURI/) to change AI behavior.** The [English](Design/) and [Chinese](设计表/) design workbooks explain the rules. The game reads the same runtime files for both languages. See [NexGen.ini](YURI/NexGen.ini) for difficulty settings, [SuperWeapons.ini](YURI/SuperWeapons.ini) for superweapons and [UnitRoles.ini](YURI/UnitRoles.ini) for unit IDs.
+**Edit the files in [YURI](YURI/) to change AI behavior.** The [English](Design/) and [Chinese](说明书们/) design workbooks explain the rules. The game reads the same runtime files for both languages. See [NexGen.ini](YURI/NexGen.ini) for difficulty settings, [SuperWeapons.ini](YURI/SuperWeapons.ini) for superweapons and [UnitRoles.ini](YURI/UnitRoles.ini) for unit IDs.
 
 After downloading the repository, open [the offline guide](ModdingGuide.html) in a browser to search the manual and look up sheets by country and difficulty. With the runtime installed you can [launch the client](Launch.bat), [check the multiplayer files](CheckVersion.bat) or [export a rules package](ExportRules.ps1). Keep the original scripts too. The release manifest checks the original version-check script by name.
 

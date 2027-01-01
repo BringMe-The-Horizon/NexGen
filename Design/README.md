@@ -1,6 +1,6 @@
 # AI design workbooks
 
-[简体中文](../设计表/) · **English** · [NexGen](../README.en.md) · [Modding guide](../ModdingGuide.md) · [Settings and labels](Configuration.md)
+[简体中文](../说明书们/) · **English** · [NexGen](../README.en.md) · [Modding guide](../ModdingGuide.md) · [Settings and labels](Configuration.md)
 
 Start with [the decision map and glossary](Overview.xlsx) to trace a behavior from the design notes to a runtime file and a source function. For example, the Iraq tab in the design notes corresponds to `Arabs` in the runtime files. Its side is `Nod`.
 

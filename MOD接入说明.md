@@ -146,7 +146,7 @@ Radar=RADX
 
 ## 05 先找对文件再找对页
 
-工作簿就是一个 Excel 文件，页就是下方的工作表标签。改副本 **`YURI` 目录里**的文件。工程根目录的设计表、旧版同名 INI、录像里的快照、`Client\RA2AI\Maneuver*.native` 缓存都不用改。
+工作簿就是一个 Excel 文件，页就是下方的工作表标签。改副本 **`YURI` 目录里**的文件。[说明书们](说明书们/README.md) 目录下的设计表、旧版同名 INI、录像里的快照、`Client\RA2AI\Maneuver*.native` 缓存都不用改。
 
 ### 七本表各管哪件事
 
