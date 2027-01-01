@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>NexGen MOD 接入手册 · 从第一次开局到联机发布</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#192d37;--mute:#526572;--line:#dce5e6;--green:#076352;--light:#ecf6f1;--wall:#f6f8f8;--head:68px;--left:251px;--mono:Consolas,"Cascadia Mono","Microsoft YaHei",monospace}
+html{scroll-padding-top:calc(var(--head) + 18px);-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.91 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;padding:0;border:none;background:none}
+a{color:var(--green);text-underline-offset:3px;text-decoration-color:#8dbfb4;overflow-wrap:anywhere}
+a:hover{color:#0c493f;text-decoration-color:currentColor}
+:focus-visible{outline:3px solid #42a690;outline-offset:3px;border-radius:3px}
+.skip{position:absolute;left:10px;top:-60px;background:white;z-index:98}.skip:focus{top:10px}
+.wrap{max-width:1290px;margin:auto;padding:0 34px}
+.mast{position:sticky;top:0;z-index:15;background:#fff;border-bottom:1px solid var(--line);height:var(--head)}
+.mast .wrap,.brand,.commands,#menu{display:flex;align-items:center}
+.mast .wrap{height:100%}
+.brand,.commands a,.index,.status,#hits a{color:var(--ink);text-decoration:none}
+.brand{gap:11px;white-space:nowrap;line-height:1}
+.brand strong{font:700 22px/1 "Segoe UI",Arial,sans-serif;letter-spacing:-.9px}
+.brand span{border-left:1px solid #b8c7ca;padding-left:16px;margin-left:5px;font-size:15px;color:#415461;font-weight:600}
+.commands{margin-left:auto;gap:24px;font-size:14px;font-weight:600;line-height:1.4}
+.commands a:first-child{color:var(--green)}
+.commands a:hover,.commands button:hover{color:var(--green);text-decoration:underline}
+.commands button{border:1px solid #ccd9d9;border-radius:6px;padding:6px 15px}
+.contents{display:grid;grid-template-columns:var(--left) minmax(0,1fr);column-gap:clamp(36px,5.5vw,84px)}
+#menu,#shade{display:none}
+#rail{position:sticky;align-self:start;top:var(--head);height:calc(100vh - var(--head));height:calc(100dvh - var(--head));overflow-y:auto;scrollbar-width:thin;padding:26px 21px 24px 0;border-right:1px solid var(--line);overscroll-behavior:contain}
+.searchbox{display:flex;align-items:center;gap:7px;padding:7px 9px;background:var(--wall);border-radius:7px;color:var(--mute);border:1px solid var(--line)}
+.searchbox input{border:0;width:100%;outline:none;color:var(--ink);font-size:14px;line-height:1.55;min-width:0;background:transparent}
+.searchbox input::placeholder{color:#667982}
+.searchbox:focus-within{outline:2px solid var(--green)}
+.group{margin:19px 0 6px;padding-left:10px;letter-spacing:1.2px;font-size:12px;font-weight:600;color:#627582}
+.index{display:flex;align-items:baseline;margin:2px 0;padding:6px 10px;gap:13px;font-weight:500;font-size:14px;line-height:1.55;border-radius:6px}
+.index em{font:13px/1.5 var(--mono);color:#70838a}
+.index:hover,#hits a:hover{background:var(--wall)}
+.index[aria-current="location"]{background:#e5f2ec;color:var(--green);font-weight:700}
+.index[aria-current="location"] em{color:var(--green);font-weight:700}
+.status{margin:22px 6px 0;display:grid;grid-template-columns:1fr auto;border-top:1px solid var(--line);padding-top:13px;color:var(--mute);font-size:13px}
+.status b{font-weight:600;color:var(--green)}
+progress{margin-top:6px;grid-column:1/-1;width:100%;height:5px;accent-color:var(--green);border-radius:5px;overflow:hidden;background:#ecf2ef;border:0}
+progress::-webkit-progress-bar{background:#ecf2ef}progress::-webkit-progress-value{background:var(--green)}
+#hits{font-size:13px;margin-top:14px;color:var(--mute)}
+#hits a{display:block;padding:10px 5px;border-bottom:1px solid var(--line);line-height:1.65;overflow-wrap:anywhere}
+#hits a strong{display:block;font-size:14px;color:var(--green);margin-bottom:3px}
+#hits a span{font-size:12px}
+mark{background:#ffe7a7;border-radius:2px}
+main{min-width:0;max-width:890px;padding:43px 0 66px}
+article{overflow-wrap:anywhere}
+h1,h2,h3{font-weight:700;text-wrap:pretty;line-height:1.4;color:#132a33}
+h1{font-size:clamp(30px,3.2vw,42px);letter-spacing:-.7px;margin:10px 0 12px}
+.kicker{font:600 14px "Segoe UI",sans-serif;color:#677a7f;display:flex;align-items:center;gap:14px}
+.kicker span{color:var(--green);display:flex;align-items:center;gap:9px}
+.kicker span:before{content:'';width:21px;height:3px;background:var(--green)}
+p{margin:12px 0}
+.intro p:nth-child(3){color:var(--mute);font-size:15px;margin:0 0 24px}
+.aim{font-size:17px;margin:0 0 12px}
+.aim strong{color:var(--green)}
+h2{font-size:26px;margin:0 0 18px;display:flex;gap:14px;align-items:baseline}
+section:not(:first-child){margin-top:49px;border-top:1px solid var(--line);padding-top:30px}
+section[data-num="0"]{margin-top:30px;padding-top:24px}
+section[data-num="0"] h2{font-size:21px;margin-bottom:12px}
+.number{font:600 19px var(--mono);color:var(--green)}
+h3{font-size:20px;margin:30px 0 11px}
+b,strong{font-weight:650}
+li{margin:9px 0;padding-left:.18em}
+ul,ol{padding-left:1.45em;margin:12px 0}
+li::marker{color:var(--green);font-weight:bold}
+.callout{padding:14px 18px;border-left:3px solid var(--green);background:var(--light);border-radius:0 6px 6px 0;margin:21px 0;font-size:15px}
+.note{background:#fff7e8;border-color:#c68735;color:#523715}
+.note code{background:#f8ead6;color:#663a0b}
+.good strong{color:var(--green)}
+code{font: .96em/1.53 var(--mono);background:#eff3f5;color:#1e4858;border-radius:4px;padding:1px 4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.grid{margin:16px 0 20px;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:15px;line-height:1.7}
+td,th{padding:11px 14px;vertical-align:top;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+th{background:#edf3f3;font-weight:650;color:#314950}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:nth-child(even){background:#fafcfc}
+td:first-child{font-weight:560;color:#263c45}
+td code{font-size:.96em}
+.grid:not(.wide) td:first-child{min-width:125px;max-width:290px}
+.grid:not(.wide) td:nth-child(2){min-width:145px}
+section[data-num="0"] td:first-child{width:28%}
+section[data-num="0"] td:nth-child(2){width:39%}
+section[data-num="0"] td{padding-top:12px;padding-bottom:12px}
+section[data-num="13"] td:first-child{min-width:50px;color:var(--green);text-align:center}
+section[data-num="13"] td:last-child{width:31%}
+section[data-num="17"] td:first-child{width:24%}
+section[data-num="17"] td:nth-child(2){width:34%}
+.grid.wide td,.grid.wide th{padding:10px 9px;font-size:14px}
+.grid.wide th{font-size:13px}
+.grid.wide table{table-layout:auto}
+.snippet{position:relative;background:#162e37;color:#f3f8f9;border:1px solid #132830;border-radius:8px;margin:17px 0}
+.cap{display:flex;align-items:center;justify-content:space-between;padding:8px 18px;font:600 13px/1.7 "Segoe UI","Microsoft YaHei UI",sans-serif;color:#acd4ca;border-bottom:1px solid #37515b}
+.copy,.done button{font-weight:500;color:inherit;padding:2px 10px;line-height:1.65;border:1px solid #62808a;border-radius:5px}
+.copy:hover{background:#2a4b53;color:#fff}
+pre{margin:0;padding:16px 19px 18px;font:14.5px/1.7 var(--mono);white-space:pre-wrap;tab-size:4;overflow-wrap:anywhere}
+pre code{padding:0;color:inherit;background:none;font:inherit}
+.lookup{border-radius:12px;background:#f4faf7;padding:22px;border:1px solid #bfd9ce;margin:22px 0}
+.findhead{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.findhead h3{margin:0;color:var(--green)}
+.findhead small{font-size:12px;color:var(--mute)}
+.lookup p{font-size:14px;color:var(--mute);margin:6px 0 10px}
+.filters{display:flex;flex-wrap:wrap;gap:15px;margin:12px 0 14px}
+.filters label{flex:1 1 160px;color:#3c5a57;font-size:13px;font-weight:600}
+select{display:block;background:white;border:1px solid #b3cac0;color:var(--ink);font-size:15px;margin-top:3px;border-radius:6px;width:100%;padding:8px;min-height:40px;cursor:pointer}
+#result .grid{background:white;margin:8px 0}
+#result td:first-child{min-width:72px}
+#result td:nth-child(2){width:43%}
+#result td,#result th{padding:8px 11px;font-size:14px}
+#result .what{font-size:15px;color:var(--green);font-weight:620}
+.done{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;font-size:14px;color:var(--green);font-weight:600}
+.done button{border-color:var(--line);font-size:13px}
+ul.tasks{list-style:none;padding:0}
+.tasks li{padding:0}
+.tasks label{display:flex;align-items:flex-start;cursor:pointer;gap:11px}
+.tasks input{flex:none;accent-color:var(--green);width:18px;height:18px;margin:6px 0 0}
+.tasks input:checked+span{color:#476e61}
+footer{margin-top:40px;display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:20px 0;font-size:14px}
+.found{animation:light 1.8s ease-out}
+@keyframes light{0%,25%{background-color:#ffedb7}100%{background-color:transparent}}
+@media(max-width:1100px){:root{--left:224px}.wrap{padding:0 24px}.contents{column-gap:32px}#rail{padding-right:12px}.index{gap:10px}th,td{padding:10px}.grid.wide th,.grid.wide td{padding:9px 7px}main{padding-top:34px}}
+@media(max-width:955px){
+:root{--head:58px}#menu{display:flex;padding:4px;margin-right:11px}
+#rail{display:none;position:fixed;top:var(--head);left:0;padding:18px 22px 40px;width:min(325px,88vw);background:white;z-index:14}
+.open #rail{display:block}.open #shade{display:block;position:fixed;inset:var(--head) 0 0;background:#18363f60;z-index:12}.open{overflow:hidden}
+.contents{display:block}.index{font-size:15px}.wrap{padding:0 24px}main{margin:0 auto}.commands{gap:17px}}
+@media(max-width:680px){
+body{font-size:15.5px;line-height:1.86}
+.wrap{padding:0 17px}.mast .wrap{padding:0 12px}.brand{gap:7px}.brand strong{font-size:19px}.brand svg{width:27px;height:27px}.brand span,#print{display:none}#menu{margin-right:6px}.commands{gap:12px;font-size:13px}
+main{padding:27px 0 30px}.kicker{font-size:13px}
+h1{font-size:28px}h2{font-size:22px;gap:10px}h3{font-size:18px}.number{font-size:17px}.aim{font-size:16px}
+.intro p:nth-child(3){font-size:14px;margin-bottom:18px}
+section:not(:first-child){margin-top:29px;padding-top:23px}
+.grid table,.grid tbody,.grid tr,.grid td{display:block;width:100%!important;max-width:none!important;min-width:0!important}
+.grid thead{display:none}
+.grid tr{padding:12px;border-top:1px solid var(--line)}
+.grid tbody tr:first-child{border-top:0}
+.grid tr td,.grid.wide tr td,#result .grid td,section[data-num] .grid tr td{font-size:14px;display:grid;grid-template-columns:27% minmax(0,1fr);align-items:baseline;gap:10px;padding:3px 0;border:0;text-align:left}
+.grid td:before{content:attr(data-key);font-size:12px;color:var(--mute);font-weight:570}
+.grid tr td code,.grid tr td a,.grid tr td strong{display:inline}
+.grid tr td.empty:after{content:'留空';color:#677d80}
+.lookup{padding:15px}.filters{gap:8px}.filters label{flex-basis:115px}select{font-size:14px;padding:7px 3px}
+pre{font-size:13px;padding:13px}.callout{padding:12px 14px}
+}
+@media(max-width:365px){.debug{display:none}.findhead small{display:none}h1{font-size:25px}}
+@media print{
+@page{size:A4;margin:16mm 15mm 17mm}
+:root{--head:0px}
+body{font-size:10.5pt;line-height:1.65;color:#152b34}
+.wrap,main{display:block;max-width:none;padding:0;margin:0}
+.mast,#rail,#shade,.lookup,footer,.copy,.skip,.done button{display:none!important}
+h1{font-size:23pt}h2{font-size:16pt}h3{font-size:13pt}
+h1,h2,h3,.kicker,.done{break-after:avoid}
+p,li{orphans:2;widows:2}
+p{margin:6pt 0}li{margin:4pt 0}
+section:not(:first-child){padding-top:15pt;margin-top:20pt}
+section[data-num="5"],section[data-num="13"],section[data-num="15"],section[data-num="17"]{break-before:page;border:0;padding-top:0;margin-top:0}
+.grid,.snippet{border-radius:0;overflow:visible}
+.snippet,.snippet code,pre,.cap{color:#14323c;background:#f4f7f7;border-color:#bdcdce}
+.grid td,.grid th,.grid.wide td,.grid.wide th{padding:5pt 6pt;font-size:9.4pt}
+.grid:not(.wide) td:first-child,.grid:not(.wide) td:nth-child(2){min-width:0}
+tr,.snippet,.callout,.tasks li{break-inside:avoid}
+pre{font-size:9pt;line-height:1.45}
+.aim{font-size:12pt}
+a{color:var(--green);text-decoration:none}*{print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#top">跳到正文</a>
+<header class="mast">
+<div class="wrap">
+<button type="button" id="menu" aria-controls="rail" aria-expanded="false" aria-label="展开目录"><svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true"><path stroke="currentColor" stroke-width="2" d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+<a class="brand" href="#top"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#086354"/><path fill="#fff" d="M6 24V8h4.2L21 18.8V8h5v16h-4.2L11 13.2V24z"/><path fill="#f3bf69" d="M21 3h5v4h-5z"/></svg><strong>NexGen</strong><span>MOD 接入手册</span></a>
+<div class="commands"><a href="#lookup">按国家查表</a><a class="debug" href="#17-按现象排查">排错</a><button type="button" id="print">打印</button></div>
+</div>
+</header>
+<div class="wrap contents">
+<div id="shade" hidden></div>
+<aside id="rail">
+<div class="searchbox">
+<svg height="18" width="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5" stroke="currentColor" stroke-width="1.7"/><path d="M11.2 11.2L16 16" stroke="currentColor" stroke-width="1.7"/></svg>
+<input type="search" placeholder="搜文件、单位或问题" aria-label="搜索手册" id="query" autocomplete="off" spellcheck="false">
+</div>
+<div id="hits" hidden></div>
+<nav aria-label="章节目录"><div class="group">接入准备</div><a class="index" href="#先看你改了什么"><em>00</em><span>怎么开始</span></a>
+<a class="index" href="#01-留一份能退回去的原版"><em>01</em><span>准备副本</span></a>
+<a class="index" href="#02-先让玩家玩到你的改动"><em>02</em><span>把 MOD 装进游戏</span></a>
+<a class="index" href="#03-把同一份规则交给电脑"><em>03</em><span>同步完整规则</span></a>
+<a class="index" href="#04-确认国家和基础单位的身份"><em>04</em><span>认出基础单位</span></a>
+<div class="group">配置电脑</div><a class="index" href="#05-先找对文件再找对页"><em>05</em><span>七本表怎么选</span></a>
+<a class="index" href="#06-从基地车展开到第一座重工"><em>06</em><span>从展开到重工</span></a>
+<a class="index" href="#07-让基地继续发展"><em>07</em><span>发展、摆位和采矿</span></a>
+<a class="index" href="#08-让电脑造你想要的兵"><em>08</em><span>造兵、对策和装车</span></a>
+<a class="index" href="#09-让造出来的部队会打仗"><em>09</em><span>部队怎么打</span></a>
+<a class="index" href="#10-让电脑造防御塔和用超武"><em>10</em><span>防御塔和超武</span></a>
+<a class="index" href="#11-教电脑做特殊任务"><em>11</em><span>特殊任务</span></a>
+<a class="index" href="#12-按玩法补齐难度和特殊机制"><em>12</em><span>难度和特殊机制</span></a>
+<div class="group">试局与发布</div><a class="index" href="#13-照着接一个新国家"><em>13</em><span>新国家接入实例</span></a>
+<a class="index" href="#14-开一局看电脑到底做了什么"><em>14</em><span>试局、日志和验收</span></a>
+<a class="index" href="#15-制作玩家用的规则包"><em>15</em><span>导出规则包</span></a>
+<a class="index" href="#16-更新联机清单并发给玩家"><em>16</em><span>更新清单和联机</span></a>
+<a class="index" href="#17-按现象排查"><em>17</em><span>按现象排查</span></a></nav>
+<a class="status" href="#14-开一局看电脑到底做了什么"><span>发布前验收</span><b id="tally">0 / 6</b><progress max="6" value="0" aria-label="已验收项数"></progress></a>
+</aside>
+<main>
+<article><section id="top" class="intro"><div class="kicker"><span>作者手册</span> NexGen-0101-rush</div><h1>让 NexGen 电脑玩你的 MOD</h1>
+<p>写给第一次接入的 MOD 作者。改配置用文本编辑器和能保存 .xlsx 的表格软件。发布命令可以直接复制。</p>
+<p class="aim">先拿一辆车试。<strong>玩家能不能造</strong>，看游戏规则。<strong>电脑愿不愿意造</strong>，看生产表。<strong>车出了重工会不会跟队打仗</strong>，看立回表。三件事分开验，卡在哪一步就查哪一步。</p>
+<p>第一次接，先挑一个国家，在有矿、陆路相通的地图上，让一台标准型电脑展开基地、采矿交钱、出一队车、出门交火。跑通后再加其他国家、难度和特殊玩法。</p>
+</section><section id="先看你改了什么" data-num="0"><h2>先看你改了什么</h2>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>你的 MOD 改了什么</th>
+<th>从哪里动手</th>
+<th>最容易漏掉什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-key="你的 MOD 改了什么">只改了犀牛的价格、血量、武器</td>
+<td data-key="从哪里动手"><a href="#02-%E5%85%88%E8%AE%A9%E7%8E%A9%E5%AE%B6%E7%8E%A9%E5%88%B0%E4%BD%A0%E7%9A%84%E6%94%B9%E5%8A%A8">装入游戏</a>和<a href="#03-%E6%8A%8A%E5%90%8C%E4%B8%80%E4%BB%BD%E8%A7%84%E5%88%99%E4%BA%A4%E7%BB%99%E7%94%B5%E8%84%91">更新规则</a></td>
+<td data-key="最容易漏掉什么">老规则包还在，电脑仍按旧价格算</td>
+</tr>
+<tr>
+<td data-key="你的 MOD 改了什么">新增一种普通坦克</td>
+<td data-key="从哪里动手">先确认真人能造，再按<a href="#08-%E8%AE%A9%E7%94%B5%E8%84%91%E9%80%A0%E4%BD%A0%E6%83%B3%E8%A6%81%E7%9A%84%E5%85%B5">犀牛的例子</a>改生产和<a href="#09-%E8%AE%A9%E9%80%A0%E5%87%BA%E6%9D%A5%E7%9A%84%E9%83%A8%E9%98%9F%E4%BC%9A%E6%89%93%E4%BB%97">立回</a></td>
+<td data-key="最容易漏掉什么">有生产分，没分配打法</td>
+</tr>
+<tr>
+<td data-key="你的 MOD 改了什么">把旧单位换了注册名</td>
+<td data-key="从哪里动手"><a href="#04-%E7%A1%AE%E8%AE%A4%E5%9B%BD%E5%AE%B6%E5%92%8C%E5%9F%BA%E7%A1%80%E5%8D%95%E4%BD%8D%E7%9A%84%E8%BA%AB%E4%BB%BD">对照身份</a>，再搜所有引用旧名的地方</td>
+<td data-key="最容易漏掉什么">公式、装车配方、防快攻名单、困难档还在用旧名</td>
+</tr>
+<tr>
+<td data-key="你的 MOD 改了什么">加国家、换阵营、换整套科技树</td>
+<td data-key="从哪里动手">按 01 至 14 顺次做，照<a href="#13-%E7%85%A7%E7%9D%80%E6%8E%A5%E4%B8%80%E4%B8%AA%E6%96%B0%E5%9B%BD%E5%AE%B6">新国家示例</a>逐项核对</td>
+<td data-key="最容易漏掉什么">大厅顺序、矿车所属国家、整页覆盖</td>
+</tr>
+<tr>
+<td data-key="你的 MOD 改了什么">已经能单机玩，准备发给别人</td>
+<td data-key="从哪里动手"><a href="#15-%E5%88%B6%E4%BD%9C%E7%8E%A9%E5%AE%B6%E7%94%A8%E7%9A%84%E8%A7%84%E5%88%99%E5%8C%85">导出规则</a> → <a href="#16-%E6%9B%B4%E6%96%B0%E8%81%94%E6%9C%BA%E6%B8%85%E5%8D%95%E5%B9%B6%E5%8F%91%E7%BB%99%E7%8E%A9%E5%AE%B6">更新清单</a> → 两端试局</td>
+<td data-key="最容易漏掉什么">导出脚本只更新两项规则记录</td>
+</tr>
+<tr>
+<td data-key="你的 MOD 改了什么">已经出问题了</td>
+<td data-key="从哪里动手"><a href="#14-%E5%BC%80%E4%B8%80%E5%B1%80%E7%9C%8B%E7%94%B5%E8%84%91%E5%88%B0%E5%BA%95%E5%81%9A%E4%BA%86%E4%BB%80%E4%B9%88">看本局日志</a>或<a href="#17-%E6%8C%89%E7%8E%B0%E8%B1%A1%E6%8E%92%E6%9F%A5">按现象排查</a></td>
+<td data-key="最容易漏掉什么">启动了原版，或者改错了难度文件</td>
+</tr>
+</tbody>
+</table>
+</div><p class="callout note"><strong>能接到什么程度。</strong> 本版配套的是尤里的复仇、NexGen 大厅、指定的游戏程序和扩展。它会读取你的单位数据，并按你填的表执行已有的打法。新资源系统、全新的武器操作、另一个游戏程序或不兼容的扩展需要单独适配。已有新增阵营的模拟样例和原装实机记录，完整第三方大型 MOD 还得逐个实测。</p>
+<p><strong>第一次只想让电脑用上新坦克</strong>，先走 <a href="#01-%E7%95%99%E4%B8%80%E4%BB%BD%E8%83%BD%E9%80%80%E5%9B%9E%E5%8E%BB%E7%9A%84%E5%8E%9F%E7%89%88">01 留副本</a> → <a href="#02-%E5%85%88%E8%AE%A9%E7%8E%A9%E5%AE%B6%E7%8E%A9%E5%88%B0%E4%BD%A0%E7%9A%84%E6%94%B9%E5%8A%A8">02 装游戏内容</a> → <a href="#03-%E6%8A%8A%E5%90%8C%E4%B8%80%E4%BB%BD%E8%A7%84%E5%88%99%E4%BA%A4%E7%BB%99%E7%94%B5%E8%84%91">03 更新规则</a> → <a href="#05-%E5%85%88%E6%89%BE%E5%AF%B9%E6%96%87%E4%BB%B6%E5%86%8D%E6%89%BE%E5%AF%B9%E9%A1%B5">05 选表</a> → <a href="#08-%E8%AE%A9%E7%94%B5%E8%84%91%E9%80%A0%E4%BD%A0%E6%83%B3%E8%A6%81%E7%9A%84%E5%85%B5">08 造车</a> → <a href="#09-%E8%AE%A9%E9%80%A0%E5%87%BA%E6%9D%A5%E7%9A%84%E9%83%A8%E9%98%9F%E4%BC%9A%E6%89%93%E4%BB%97">09 出击</a> → <a href="#14-%E5%BC%80%E4%B8%80%E5%B1%80%E7%9C%8B%E7%94%B5%E8%84%91%E5%88%B0%E5%BA%95%E5%81%9A%E4%BA%86%E4%BB%80%E4%B9%88">14 看实战</a>。这条走法适合国家、经济和科技树都沿用原版的情况。</p>
+</section><section id="01-留一份能退回去的原版" data-num="1"><h2><span class="number">01</span>留一份能退回去的原版</h2>
+<ol>
+<li>退出对局和大厅。把整个 <code>NexGen</code> 文件夹复制到一个能写入的地方，例如 <code>D:\MyMod\接入测试</code>。原件和 MOD 源工程分别留好，后面只动测试副本。</li>
+<li>打开副本，确认同一层就能看见下图这些文件。下文的路径都从这层算起。电脑上原来的桌面快捷方式可能还指向老目录。</li>
+<li><strong>改之前</strong>双击副本里的 <code>检查联机版本.bat</code>。本版原装明文版应通过 116 项，核对码为 <code>6079237079B8EA54</code>。若这时已有差异，先查复制漏了什么。改过 MOD 后会有自己的核对码。</li>
+<li>双击同目录的 <code>启动游戏.bat</code>，先开一局原装遭遇战。放一台标准型伊拉克电脑，确认能进图、展开和出车。这样后面一旦出问题，你有一份能用的对照。</li>
+</ol>
+<div class="snippet"><div class="cap"><span>目录结构</span><button type="button" class="copy">复制</button></div><pre><code class="language-text">接入测试\
+├─ 启动游戏.bat             以后都从这儿进大厅
+├─ 检查联机版本.bat         对照清单检查文件
+├─ 导出AI规则.ps1           作者发布前用
+├─ mp-files.json            这版应该有哪些文件、内容是否一致
+├─ data\
+│  └─ rulesmd.ini           开发时给电脑看的整套基础规则
+├─ bot\
+│  ├─ nexgen-rust.exe       负责做决策
+│  └─ ai\combat\            保留里面的计算用 DLL
+└─ YURI\
+   ├─ RA2AI.exe             大厅入口
+   ├─ RA2AI.Game.exe        大厅开局时调用
+   ├─ NexGen.dll            游戏里执行相关操作
+   ├─ *.ini 和 *.xlsx       下面要改的配置
+   └─ Client\RA2AI\         这一份游戏的日志和录像
+</code></pre>
+</div><p>这是定位图，复制时请保留整个目录。现成版本面向 64 位 Windows 10 和 11，客户端需要可用的 .NET Framework 4.8。玩家不用装 Rust、Python 或 Excel。副本会带走原来的昵称、设置、存档和录像，发布前另做干净副本。</p>
+</section><section id="02-先让玩家玩到你的改动" data-num="2"><h2><span class="number">02</span>先让玩家玩到你的改动</h2>
+<p>这一步只验游戏。最省事的办法是保留 NexGen 的启动方式，把 MOD 原来交给游戏读取的内容放进测试副本。</p>
+<ol>
+<li><strong>先找 MOD 自己能玩的那一版。</strong> 拿你平时实际发布的游戏文件，记下它用的游戏程序、Ares、Phobos、其他扩展和启动器临时生成的内容。先在原工程里确认目标单位能正常造、能攻击。</li>
+<li><strong>把 <code>接入测试\YURI</code> 当成游戏目录。</strong> 平时放在游戏根目录的 MOD 文件，仍放这一层。散装发布就放自己的 <code>rulesmd.ini</code>、<code>artmd.ini</code> 和相应资源。打包发布就按原有文件名和相对位置放 MIX、文本、美术、声音和地图。已有同名包时先对比内容，再合并冲突项，尤其是 <code>expandmd01.mix</code>。别再套一层 MOD 文件夹。</li>
+<li><strong>保留配套启动文件。</strong> 保留 <code>RA2AI.exe</code>、<code>RA2AI.Game.exe</code>、<code>Syringe_orig.exe</code>、<code>gamemd-spawn.exe</code> 和它的 manifest、<code>Blowfish.dll</code>、<code>NexGen.dll</code>、<code>libra2yrcpp.dll</code>、<code>ra2yrcpp.json</code>、<code>Ares.dll</code>、<code>CnCNet-Spawner.dll</code>、<code>Phobos.dll</code>。不要把另一个客户端的 <code>Resources</code> 和 <code>INI</code> 整目录盖上来。</li>
+<li><strong>有自定义客户端时先核对接口。</strong> 本版由 <a href="YURI/Resources/ClientDefinitions.ini" title="YURI/Resources/ClientDefinitions.ini" class="file">ClientDefinitions.ini</a> 的 <code>GameExecutableNames=RA2AI.Game.exe</code> 进入。大厅生成 <code>spawn.ini</code> 和本局地图，启动器再加载配套扩展。只把 <code>NexGen.dll</code> 或七张表放进另一个大厅，缺少这些步骤。若你的 MOD 必须用另一套程序、额外 DLL 或只在私有启动器里生成资源，先解决两套环境能否共用的问题。</li>
+<li><strong>单独验证一个看得见的改动。</strong> 在副本里自己选目标国家。如果你把犀牛改成了 1200 元，就在正常价格下看它是不是真的卖 1200，再造一辆，看图像、武器和伤害有没有变化。先用普通地图，关掉会改这项规则的房间选项。散装规则已经换成整套新国家时，把第 03 步的基础规则也一并放好再开局。</li>
+</ol>
+<h3 id="新加或重排了国家时再做这三件事">新加或重排了国家时再做这三件事</h3>
+<ul>
+<li>到 <a href="YURI/Resources/GameOptions.ini" title="YURI/Resources/GameOptions.ini" class="file">GameOptions.ini</a> 看 <code>[General]</code> 的 <code>Sides</code>，按游戏中可选国家的顺序排大厅名称，再改 <code>[RandomSelectors]</code> 里的随机组。位置从 0 数起，随机按钮本身不占号。英文显示名、中文翻译、图标与 AI 页签各管各的。</li>
+<li>到 <a href="YURI/Resources/GameLobbyBase.ini" title="YURI/Resources/GameLobbyBase.ini" class="file">GameLobbyBase.ini</a> 搜 <code>DisallowedSideIndices</code>。原装禁尤里是 9，禁法国是 2，禁止弱国是 <code>3,5,7,8</code>。换了顺序就重算。再看 <code>YURI\INI\Game Options</code> 中的 <code>No_France.ini</code>、<code>No_Yuri.ini</code>、<code>No_Spy.ini</code> 和 <code>SuperWeapons</code> 等。部分选项还会改单位权限或展开目标。同步检查地图模式、翻译和按钮提示。中文名在 <a href="YURI/Resources/Translations/zh-Hans/Translation.ini" title="YURI/Resources/Translations/zh-Hans/Translation.ini" class="file">简体中文翻译</a> 里搜 <code>INI:Sides:Iraq</code>，照这个格式加新名字。大厅会按 <code>名称icon.png</code> 找图标。</li>
+<li>在大厅手选一次，再随机一次，进图核对出生单位。原装大厅的 Iraq 排在第 7 个，序号 6，规则是 <code>6=Arabs</code>。可以对照本局 <code>spawn.ini</code> 的 <code>[HouseCountries]</code> 和日志里的 <code>country=Arabs</code>。新增国家后也按这个方法查。</li>
+</ul>
+<p class="callout good"><strong>过关标志</strong>　从副本进入，玩家选对了国家，能用目标 MOD 的科技树造出目标单位。若连玩家都做不到，先把游戏资源、地图覆盖和科技前置查清楚。</p>
+<h3 id="要用-mod-自己的地图或大厅">要用 MOD 自己的地图或大厅</h3>
+<p><strong>只加几张图</strong>，把兼容的 <code>.map</code> 文件放进 <code>YURI\Maps\Custom</code>，检查地图 <code>[Basic]</code> 的 <code>GameMode</code>，重开大厅后选对应模式。想加入内置列表，照 <a href="YURI/INI/MPMaps.ini" title="YURI/INI/MPMaps.ini" class="file">MPMaps.ini</a> 中的 <code>hillbtwn</code> 例子，既要在 <code>[MultiMaps]</code> 登记路径，也要有同一路径的地图段，写对模式、人数、出生点和尺寸。</p>
+<p><strong>坚持沿用自己的大厅</strong>，请让维护客户端的人先和 NexGen 大厅生成的同一局文件对照。下面是需要接上的部分。用配套大厅可以跳过。</p>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>对照对象</th>
+<th>要做到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-key="对照对象">游戏目录和入口</td>
+<td data-key="要做到什么">保留 <code>YURI</code> 与同级 <code>bot</code>、<code>data</code> 的位置关系。由大厅在生成开局文件后启动 <code>YURI\RA2AI.Game.exe</code>，让配套启动器负责加载扩展和管理 AI 进程</td>
+</tr>
+<tr>
+<td data-key="对照对象">本局地图和人数</td>
+<td data-key="要做到什么"><code>spawn.ini</code> 的 <code>[Settings]</code> 写对 <code>Scenario</code>、<code>PlayerCount</code>、<code>AIPlayers</code>。前者通常是 <code>spawnmap.ini</code>，两个计数分别为真人位和电脑位</td>
+</tr>
+<tr>
+<td data-key="对照对象">国家和难度</td>
+<td data-key="要做到什么"><code>[HouseCountries]</code>、<code>[HouseColors]</code>、<code>[HouseHandicaps]</code> 的同一 <code>Multi数字</code> 要指向同一台电脑。例子是一人一电脑，<code>Multi2</code> 在国家段填 6、难度段填 1，就对应原装标准型伊拉克。难度 0、1、2 依次是 Hard、Normal、Easy</td>
+</tr>
+<tr>
+<td data-key="对照对象">联机房主</td>
+<td data-key="要做到什么">真人多于一个时还要写 <code>Host</code> 和 <code>NexGenHostHouse</code>。后者按最终游戏颜色排序后的真人位置从 0 计数。房主未必是 0，电脑位接在真人位后面</td>
+</tr>
+<tr>
+<td data-key="对照对象">同步和验证</td>
+<td data-key="要做到什么">保留配套的本机通信、房主发令和各端游戏事件同步。先查第 17 步启动预检，再核对房主与客端日志，最后按第 16 步打完联机局</td>
+</tr>
+</tbody>
+</table>
+</div><p>如果自带大厅跳过这些环节，先在配套大厅验证 MOD 的 AI 配置。这样可以把客户端适配与表格问题分开查。</p>
+</section><section id="03-把同一份规则交给电脑" data-num="3"><h2><span class="number">03</span>把同一份规则交给电脑</h2>
+<p>游戏能从 MIX 看到新坦克，电脑还需要知道它值多少钱、从哪座工厂出来、武器能打谁。给电脑一份<strong>合并好的完整 <code>rulesmd.ini</code></strong>。只有一小段平衡补丁，或者只有玩家用的加密 MIX，都不足以说明整个 MOD。</p>
+<h3 id="怎样得到完整规则">怎样得到完整规则</h3>
+<ol>
+<li>从本次发布所依赖的基础 rules 开始，按 MOD 实际生效的顺序合入各个拆分文件。已有整份规则的作者，直接用那份就行。</li>
+<li>展开 <code>#include</code>、<code>$Include</code> 和 <code>$Inherits</code>。例如新车只写了继承犀牛和改价格，最终的新车段中也要能直接找到它继承的武器、护甲、生产前置等。自家启动器会额外写入的通用改动也合进来。导出器不负责替你展开继承或解包。</li>
+<li>保留 <code>[General]</code>、<code>[AI]</code>、<code>[Countries]</code>、<code>[Sides]</code>，以及 <code>[BuildingTypes]</code>、<code>[VehicleTypes]</code>、<code>[InfantryTypes]</code>、<code>[AircraftTypes]</code> 等注册表和它们指向的实际段落。保留注册顺序、护甲、武器、弹体、弹头和科技组。发生重复编号时按游戏最后实际生效的结果整理。单张地图的改动留在地图里。</li>
+<li>把它另存为测试副本的 <code>data\rulesmd.ini</code>。如果已有 <code>data\NexGen.rules</code>，先移到副本外留存。别把作者的合并稿意外放进 <code>YURI</code> 覆盖本来的游戏资源。</li>
+</ol>
+<h3 id="为什么我改了规则却没生效">为什么我改了规则却没生效</h3>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>电脑读取顺序</th>
+<th>位置</th>
+<th>你要检查的地方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-key="电脑读取顺序">先取一份基础规则</td>
+<td data-key="位置"><code>data\NexGen.rules</code> 优先，否则 <code>data\rulesmd.ini</code></td>
+<td data-key="你要检查的地方">有旧包时，改 data 里的明文没用。坏包也要处理</td>
+</tr>
+<tr>
+<td data-key="电脑读取顺序">再读游戏目录的散装规则</td>
+<td data-key="位置"><code>YURI\rulesmd.ini</code>，有才读</td>
+<td data-key="你要检查的地方">同名字段会盖过基础值。MOD 依赖它就保留，并和作者稿一起更新</td>
+</tr>
+<tr>
+<td data-key="电脑读取顺序">最后读这局地图</td>
+<td data-key="位置"><code>YURI\spawnmap.ini</code></td>
+<td data-key="你要检查的地方">地图、模式和大厅选项都可能改值。下一局会重新生成，永久修改要回到原地图或选项文件</td>
+</tr>
+</tbody>
+</table>
+</div><p>普通字段后读的值优先。国家和阵营名单要特别小心。散装文件提供了 <code>[Countries]</code> 或 <code>[Sides]</code>，电脑选页时会优先用对应的整份名单。只写一个新国家可能让旧国家找不到页。</p>
+<p>例如，合并稿里犀牛值 1200，散装文件里还写着 900，这局地图里又改成了 700。这一局电脑按 700 算。换一张没有覆盖的地图会回到 900。要让它回到 1200，就得把散装文件的旧值也处理好。</p>
+<p class="callout good"><strong>过关标志</strong>　在合并稿里沿着 <code>[VehicleTypes]</code> → <code>HTNK</code> → <code>[HTNK]</code> → <code>Primary</code> → 武器段 → 弹头段能一路找到。对照本局地图，确认价格 <code>Cost</code>、所属国家 <code>Owner</code>、生产前置 <code>Prerequisite</code> 也和玩家看到的一致。原装犀牛是 <code>Cost=900</code>、<code>Prerequisite=NAWEAP</code>、<code>Primary=120mm</code>，改过的以你的 MOD 为准。</p>
+</section><section id="04-确认国家和基础单位的身份" data-num="4"><h2><span class="number">04</span>确认国家和基础单位的身份</h2>
+<p>注册名就是 rules 方括号里的那串字。伊拉克的注册名是 <code>Arabs</code>，所属阵营是 <code>Nod</code>，犀牛坦克是 <code>HTNK</code>。在表里写“伊拉克”“Iraq”或“Rhino Tank”，电脑找不到相应的页或单位。</p>
+<p>先用纸或文本记下本国的这张对照表。国家从 <code>[Countries]</code> 找，阵营再核对 <code>[Sides]</code> 和国家段的 <code>Side=</code>。下面右栏是原装伊拉克，换成你自己的 ID 就能用来逐项检查。</p>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>电脑要认出的东西</th>
+<th><a href="YURI/UnitRoles.ini" title="YURI/UnitRoles.ini" class="file">UnitRoles.ini</a> 里的键</th>
+<th>原装例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-key="电脑要认出的东西">可移动的基地车 → 展开后的建造厂</td>
+<td data-key="UnitRoles.ini 里的键"><code>MCV</code> → <code>Yard</code></td>
+<td data-key="原装例子"><code>SMCV</code> → <code>NACNST</code></td>
+</tr>
+<tr>
+<td data-key="电脑要认出的东西">电厂、兵营</td>
+<td data-key="UnitRoles.ini 里的键"><code>Power</code>、<code>Barracks</code></td>
+<td data-key="原装例子"><code>NAPOWR</code>、<code>NAHAND</code></td>
+</tr>
+<tr>
+<td data-key="电脑要认出的东西">矿厂、矿车</td>
+<td data-key="UnitRoles.ini 里的键"><code>Refinery</code>、<code>Miner</code></td>
+<td data-key="原装例子"><code>NAREFN</code>、<code>HARV</code></td>
+</tr>
+<tr>
+<td data-key="电脑要认出的东西">陆军重工、船厂</td>
+<td data-key="UnitRoles.ini 里的键"><code>WarFactory</code>、<code>NavalYard</code></td>
+<td data-key="原装例子"><code>NAWEAP</code>、<code>NAYARD</code></td>
+</tr>
+<tr>
+<td data-key="电脑要认出的东西">雷达、高科、维修厂</td>
+<td data-key="UnitRoles.ini 里的键"><code>Radar</code>、<code>Tech</code>、<code>RepairBay</code></td>
+<td data-key="原装例子"><code>NARADR</code>、<code>NATECH</code>、<code>NADEPT</code></td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>能自动认对就不用抄一遍。</strong> 程序会看 <code>Build...</code>、<code>Prerequisite...</code>、<code>BaseUnit</code>、<code>HarvesterUnit</code>、<code>RepairBay</code>、<code>AI.PowerPlants</code>、生产类型及展开关系，再结合 <code>Owner</code>、<code>RequiredHouses</code>、<code>ForbiddenHouses</code>、<code>AIBasePlanningSide</code> 等选本国目标。</p>
+<p>同阵营有两种重工、某国有专用雷达，或者程序认错了，才在 <code>YURI\UnitRoles.ini</code> 里指定。下面是演示写法，<code>MySide</code>、<code>Example</code>、<code>FACTX</code> 等都是假名，要换成你已经在游戏里注册的名字。</p>
+<div class="snippet"><div class="cap"><span>INI</span><button type="button" class="copy">复制</button></div><pre><code class="language-ini">[Roles.MySide]
+WarFactory=FACTX,FACTY
+Refinery=REFX
+Miner=MINX
+
+[Roles.Example]
+Radar=RADX
+</code></pre>
+</div><p>同一项先找国家，再找阵营，最后才自动选。逗号前的第一项是首选，后面的也归这一类。全局 <code>[Roles]</code> 只补分类。已有同名段时把键合进去，行首有 <code>;</code> 的是注释。指定首选不会替游戏补上科技前置，也不会让电脑主动给它下单。</p>
+<p class="callout good"><strong>过关标志</strong>　基地车的 <code>DeploysInto</code> 指向正确建造厂，能收起的建筑再查 <code>UndeploysInto</code>。矿厂能接收自己的车，重工能出自己的车。接下来才决定它们什么时候造。</p>
+</section><section id="05-先找对文件再找对页" data-num="5"><h2><span class="number">05</span>先找对文件再找对页</h2>
+<p>工作簿就是一个 Excel 文件，页就是下方的工作表标签。改副本 <strong><code>YURI</code> 目录里</strong>的文件。工程根目录的设计表、旧版同名 INI、录像里的快照、<code>Client\RA2AI\Maneuver*.native</code> 缓存都不用改。</p>
+<div class="lookup" id="lookup">
+<div class="findhead"><h3>这家电脑该改哪一页</h3><small>本版原装配置</small></div>
+<p>选出大厅里的国家和难度，下面会列出对应的文件和页名。改过文件或国家后，以本局日志和实际页签为准。</p>
+<div class="filters"><label>大厅国家<select id="country"></select></label><label>电脑难度<select id="level"><option value="Easy">娱乐型</option><option value="Normal" selected>标准型</option><option value="Hard">Kingslayer</option></select></label></div>
+<div id="result" aria-live="polite"></div>
+</div><h3 id="七本表各管哪件事">七本表各管哪件事</h3>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>想让电脑做什么</th>
+<th>打开哪个文件</th>
+<th>先找哪里</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-key="想让电脑做什么">展开基地、走固定开局、没钱时自救</td>
+<td data-key="打开哪个文件"><a href="YURI/ModeSelect.xlsx" title="YURI/ModeSelect.xlsx" class="file">ModeSelect.xlsx</a></td>
+<td data-key="先找哪里"><code>Settlement</code>、<code>Opening</code>、<code>Development</code></td>
+</tr>
+<tr>
+<td data-key="想让电脑做什么">重工后继续造矿厂、雷达、高科、船厂</td>
+<td data-key="打开哪个文件"><a href="YURI/DevMode.xlsx" title="YURI/DevMode.xlsx" class="file">DevMode.xlsx</a></td>
+<td data-key="先找哪里">本国建筑行，海域参数在 <code>SeaScoring</code></td>
+</tr>
+<tr>
+<td data-key="想让电脑做什么">平时多造哪种兵、哪种车，车里装谁</td>
+<td data-key="打开哪个文件"><a href="YURI/UnitScore.xlsx" title="YURI/UnitScore.xlsx" class="file">UnitScore.xlsx</a></td>
+<td data-key="先找哪里">单位行，装车配方在 <code>Passengers</code></td>
+</tr>
+<tr>
+<td data-key="想让电脑做什么">敌人出了飞机该补几辆防空，平时要几辆矿车</td>
+<td data-key="打开哪个文件"><a href="YURI/CounterProduction.xlsx" title="YURI/CounterProduction.xlsx" class="file">CounterProduction.xlsx</a></td>
+<td data-key="先找哪里">国家或阵营页、<code>Miners</code>、<code>Rules</code></td>
+</tr>
+<tr>
+<td data-key="想让电脑做什么">出厂后去哪、跟谁、攒几辆出门</td>
+<td data-key="打开哪个文件"><a href="YURI/Maneuver.xlsx" title="YURI/Maneuver.xlsx" class="file">Maneuver.xlsx</a></td>
+<td data-key="先找哪里">单位的 <code>Role</code>，总设置在 <code>Maneuver</code></td>
+</tr>
+<tr>
+<td data-key="想让电脑做什么">造哪座塔、摆在哪、何时放预造的塔</td>
+<td data-key="打开哪个文件"><a href="YURI/Defense.xlsx" title="YURI/Defense.xlsx" class="file">Defense.xlsx</a></td>
+<td data-key="先找哪里">建筑行和 <code>Settings</code></td>
+</tr>
+<tr>
+<td data-key="想让电脑做什么">抢油井、防快攻、偷家、铁幕小队等</td>
+<td data-key="打开哪个文件"><a href="YURI/SpecialTasks.xlsx" title="YURI/SpecialTasks.xlsx" class="file">SpecialTasks.xlsx</a></td>
+<td data-key="先找哪里">每个任务占一列，总设置在 <code>Settings</code></td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="先按这家电脑的难度挑文件">先按这家电脑的难度挑文件</h3>
+<p>标准型先找 <code>_Normal.xlsx</code>，娱乐型找 <code>_Easy.xlsx</code>，Kingslayer 找 <code>_Hard.xlsx</code>。<strong>七本分别找，哪本没有对应专表，哪本才改读无后缀文件。</strong> 本版只有 Hard 配齐七本专表。标准型和娱乐型原装都读通用表。</p>
+<p>例如只复制一份 <code>UnitScore.xlsx</code>，改名 <code>UnitScore_Normal.xlsx</code>。下局标准型只换生产表，另外六本照旧。专表只剩表头，也不会回通用文件捞几行。想恢复就把这份专表移到副本外。七本通用文件都要保留，启动器开局会检查。</p>
+<h3 id="再按注册名挑页">再按注册名挑页</h3>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>表</th>
+<th>怎样挑页</th>
+<th>新增国家页时怎么做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-key="表"><code>ModeSelect</code>、<code>DevMode</code>、<code>UnitScore</code>、<code>CounterProduction</code> 的对策页</td>
+<td data-key="怎样挑页">先找国家，找不到才找阵营，再找 <code>Default</code>。通常只用选中的一页</td>
+<td data-key="新增国家页时怎么做">想给一国改一行，先复制整张阵营页再改。只有表头的国家页也会挡住阵营页</td>
+</tr>
+<tr>
+<td data-key="表"><code>Maneuver</code></td>
+<td data-key="怎样挑页">有国家页就用国家页，否则用阵营页。缺的单位再查 <code>Default</code>，仍缺则用 <code>DUMMY</code></td>
+<td data-key="新增国家页时怎么做">新国家页只写新坦克，原来同阵营的步兵打法可能全丢。建议也整页复制</td>
+</tr>
+<tr>
+<td data-key="表"><code>Defense</code></td>
+<td data-key="怎样挑页">从 <code>Default</code> 到阵营再到国家，后面的同 ID 整行覆盖前面</td>
+<td data-key="新增国家页时怎么做">可只加本国专有建筑。法国页就只加了巨炮 <code>GTGCAN</code></td>
+</tr>
+<tr>
+<td data-key="表"><code>SpecialTasks</code></td>
+<td data-key="怎样挑页">同样逐层合并。同名任务按列头识别，整列替换</td>
+<td data-key="新增国家页时怎么做">改一项也要把那一列所需参数带齐</td>
+</tr>
+<tr>
+<td data-key="表">公共页</td>
+<td data-key="怎样挑页"><code>Miners</code> 里按 <code>Countries</code> 选国家。<code>Rules</code>、<code>Passengers</code>、<code>SeaScoring</code>、<code>Settings</code> 等各有用途</td>
+<td data-key="新增国家页时怎么做">保留原来的页名和表头。<code>Dictionary</code> 是词义说明</td>
+</tr>
+</tbody>
+</table>
+</div><p>开了 <code>IgnoreTechTree</code> 后，发展、生产、对策和防御还可能从其他已注册的页扩充候选。第一次调普通科技树请用标准型。</p>
+<p><strong>原装对照。</strong> 伊拉克用 <code>Arabs</code>，苏俄用 <code>Russians</code>。两国都属 <code>Nod</code>，原装通用表有 <code>Arabs</code> 页，没有 <code>Russians</code> 页。所以只改 <code>Nod</code> 的犀牛，伊拉克那行仍不会变。</p>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>大厅国家</th>
+<th>国家注册名，和左栏顺序相同</th>
+<th>阵营注册名</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-key="大厅国家">美国、韩国、法国、德国、英国</td>
+<td data-key="国家注册名，和左栏顺序相同"><code>Americans</code>、<code>Alliance</code>、<code>French</code>、<code>Germans</code>、<code>British</code></td>
+<td data-key="阵营注册名"><code>GDI</code></td>
+</tr>
+<tr>
+<td data-key="大厅国家">利比亚、伊拉克、古巴、苏俄</td>
+<td data-key="国家注册名，和左栏顺序相同"><code>Africans</code>、<code>Arabs</code>、<code>Confederation</code>、<code>Russians</code></td>
+<td data-key="阵营注册名"><code>Nod</code></td>
+</tr>
+<tr>
+<td data-key="大厅国家">尤里</td>
+<td data-key="国家注册名，和左栏顺序相同"><code>YuriCountry</code></td>
+<td data-key="阵营注册名"><code>ThirdSide</code></td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="填表时记住这四条">填表时记住这四条</h3>
+<ol>
+<li>复制现成行或整页，保留表头、列顺序和公共页。不要在最上方插标题或合并单元格。<code>ModeSelect</code> 和 <code>DevMode</code> 尤其要保持列位置。</li>
+<li>把 ID 和条件按原样写成文本。<code>OwnCount("HTNK")</code> 是电脑要读的一串字，别在前面加等号做成 Excel 公式。英文标点照抄。一个格里换行，Windows 版 Excel 可按 Alt + Enter。</li>
+<li>普通单位行的 <code>Name</code> 用来给人看，<code>ID</code> 才用来找单位。模式名、任务列头和设置键保留原写法。同一页别重复填同一个单位。空白、<code>0</code> 和 <code>/</code> 要按各表的含义分别使用。</li>
+<li>保存为 <code>.xlsx</code>，关闭表格，再开新局。单机部分设置会刷新，写坏时还可能沿用上一次读成功的内容。重新开局加看日志，最容易确认这次改动。联机时双方进房前统一文件。</li>
+</ol>
+</section><section id="06-从基地车展开到第一座重工" data-num="6"><h2><span class="number">06</span>从基地车展开到第一座重工</h2>
+<p>打开 <a href="YURI/ModeSelect.xlsx" title="YURI/ModeSelect.xlsx" class="file">ModeSelect.xlsx</a> 的 <code>Arabs</code> 页。先认三行，能让新国家完成开局后，再检查卖楼救矿、补基地车和扩张。</p>
+<div class="grid wide"><table>
+<thead>
+<tr class="data-line">
+<th>行名</th>
+<th>优先级</th>
+<th>Enter 什么时候用</th>
+<th>Action 要做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="data-line">
+<td data-key="行名"><code>Settlement</code></td>
+<td data-key="优先级">20</td>
+<td data-key="Enter 什么时候用"><code>NotSettled</code> 还没安家</td>
+<td data-key="Action 要做什么"><code>InitialSettlement</code> 选择展开位置</td>
+</tr>
+<tr class="data-line">
+<td data-key="行名"><code>Opening</code></td>
+<td data-key="优先级">19</td>
+<td data-key="Enter 什么时候用"><code>NotOpeningDone</code> 固定开局没走完</td>
+<td data-key="Action 要做什么"><code>FixedOrder</code> 按顺序造</td>
+</tr>
+<tr class="data-line">
+<td data-key="行名"><code>Development</code></td>
+<td data-key="优先级">11</td>
+<td data-key="Enter 什么时候用"><code>Else</code> 前面的条件都没中</td>
+<td data-key="Action 要做什么"><code>ScoreBuild</code> 按下一节的发展表选建筑</td>
+</tr>
+</tbody>
+</table>
+</div><p>优先级高的先试。<code>Enter</code> 里用英文分号隔开的条件要同时满足。<code>Else</code> 留一条兜底。原表还有高优先级的自救模式，所以电脑突然先补矿车也可能是条件触发了。</p>
+<h3 id="改固定开局">改固定开局</h3>
+<p>原装 <code>Arabs</code> 页的 <strong>D3 是一个格子</strong>。双击进入编辑，下面五行都放在这个格子里。</p>
+<div class="snippet"><div class="cap"><span>示例</span><button type="button" class="copy">复制</button></div><pre><code class="language-text">FixedOrder
+RichThreshold = 4000
+OrderRich = power, barracks, refinery, war_factory
+OrderPoor = power, refinery, barracks, war_factory
+ExitWhen = war_factory
+</code></pre>
+</div><ul>
+<li>初始资金达到 4000，先电厂、兵营、矿厂、重工。低于 4000，先电厂、矿厂、兵营、重工。看的是这家电脑实际开局拿到的钱，难度倍率会影响它。</li>
+<li><code>power</code>、<code>barracks</code>、<code>refinery</code>、<code>war_factory</code> 对应第 04 步认出的本国建筑。也能直接写真实建筑 ID。直接点名 <code>NAWEAP</code> 时，换阵营不会自动换成别家的重工。</li>
+<li>程序会找顺序里第一种还没有的建筑。连续写两次 <code>refinery</code> 不会保证造两座。首选重工出现，或者固定顺序里已没有能识别的缺项，开局就能结束。保留原表 <code>ExitWhen</code> 写法，别只改这一行来延长开局。要连续补建筑，用发展表。</li>
+<li>想先排除找富矿的干扰，参考 <code>ModeSelect_Hard.xlsx</code> 的 <code>Default</code> 页，把安家的 <code>Action</code> 单元格改成两行，第一行 <code>InitialSettlement</code>，第二行 <code>SearchRich = no</code>。会优先原地展开，原地不行才找附近位置。只改这个格子即可。</li>
+<li>保留自救行时，检查 <code>SellOrder</code> 的卖楼名单、<code>:keep1</code> 留一座的目标、维修厂和基地车前置。替换掉本国没有的建筑。<code>OnlyBuildMiners</code> 是专心补矿车，<code>SellThenBuildMiner</code> 会先卖楼筹款。新机制要看程序有没有相应的动作。</li>
+</ul>
+<p class="callout good"><strong>怎么验</strong>　同一国家分两局测门槛上下。看基地车能否展开、实际建筑先后、钱能否撑到第一车矿。发现要先有矿厂才能建兵营，就把矿厂放在兵营前，并检查两条顺序。</p>
+</section><section id="07-让基地继续发展" data-num="7"><h2><span class="number">07</span>让基地继续发展</h2>
+<h3 id="普通建筑怎么选">普通建筑怎么选</h3>
+<p>打开 <a href="YURI/DevMode.xlsx" title="YURI/DevMode.xlsx" class="file">DevMode.xlsx</a> 的本国页。每行一个建筑。以 <code>Arabs</code> 页的矿厂为例。</p>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>列</th>
+<th>原装填法</th>
+<th>人话</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-key="列"><code>Name</code>、<code>ID</code></td>
+<td data-key="原装填法"><code>Soviet Ore Refinery</code>、<code>NAREFN</code></td>
+<td data-key="人话">显示名和真实建筑名</td>
+</tr>
+<tr>
+<td data-key="列"><code>BaseScore</code></td>
+<td data-key="原装填法"><code>10</code></td>
+<td data-key="人话">起步 10 分。这里填 <code>/</code> 或留空，跳过这行的常规打分</td>
+</tr>
+<tr>
+<td data-key="列"><code>Cap</code></td>
+<td data-key="原装填法"><code>8</code></td>
+<td data-key="人话">已有 8 座就不再靠这行选。<code>/</code> 表示此处不限，游戏限制仍然有效</td>
+</tr>
+<tr>
+<td data-key="列"><code>Bonus</code></td>
+<td data-key="原装填法"><code>CashAfterT &lt; 1000 : +50</code> 等，每条占格内一行</td>
+<td data-key="人话">满足条件就加分。多条可以一起生效</td>
+</tr>
+<tr>
+<td data-key="列"><code>Feedback</code></td>
+<td data-key="原装填法"><code>-10</code></td>
+<td data-key="人话">每已有一座矿厂减 10 分</td>
+</tr>
+</tbody>
+</table>
+</div><p>假如已有 1 座矿厂，预计资金 <code>CashAfterT</code> 为 800，原表小于 1000 加 50、小于 3000 加 30 两条都中。暂时不算第三条矿区奖励，就是 <code>10 + 50 + 30 - 10 = 80</code> 分。正常发展从正分前两名里按分数抽一项。缺电、科技前置、没位置等都可能改变实际先落地的建筑。</p>
+<p>看重工行还有 <code>NoEnemyLandConnection : =5</code>，表示和敌人没有陆路时把该项分数定为 5。<code>=5</code> 与 <code>+5</code> 效果不同。<code>SeaScoring</code> 管各海域的分数。船厂用 <code>HighestConnectedSeaScore</code> 时，记得拿有可用海岸的地图验。<code>Rules</code>、<code>Dictionary</code> 可对照原表查写法。</p>
+<p class="callout note"><strong>当前版本的一个限制</strong>　发展打分会跳过含小写字母或没有大写字母的建筑 ID。新增建筑尽量从注册时就用大写 ID。现有 MOD 使用混合大小写时，先核对程序支持情况，单改表内大小写会和游戏注册名对不上。</p>
+<h3 id="选好了往哪里放">选好了往哪里放</h3>
+<p>在 <a href="YURI/NexGen.ini" title="YURI/NexGen.ini" class="file">NexGen.ini</a> 的 <code>[BuildingPlacement]</code> 里编辑原有名单，用英文逗号追加，别把原来有用的建筑删了。</p>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>键</th>
+<th>放什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-key="键"><code>ExtendBuildings</code></td>
+<td data-key="放什么">电厂、兵营、重工等，负责往外延伸</td>
+</tr>
+<tr>
+<td data-key="键"><code>OreBuildings</code></td>
+<td data-key="放什么">要贴矿的矿厂。奴隶矿厂填展开形态 <code>YAREFN</code></td>
+</tr>
+<tr>
+<td data-key="键"><code>CenterBuildings</code></td>
+<td data-key="放什么">高科、超武等希望放在基地里面的建筑</td>
+</tr>
+<tr>
+<td data-key="键"><code>NavalPlacementMode</code></td>
+<td data-key="放什么"><code>NearestSelf</code> 尽量靠近己方可延伸建筑，<code>FarthestSelf</code> 尽量远离</td>
+</tr>
+</tbody>
+</table>
+</div><p>一个建筑只进一组。清除 MOD 里已经不存在的旧 ID，检查建筑段有 <code>Name=</code>。程序还按这个名字归类，同名建筑别分到不同组，否则三份摆位名单可能一起沿用旧值。电厂刚落地时会等电表更新。看见短暂等待，先看电量有没变化。</p>
+<h3 id="矿车要几辆，造出来谁管">矿车要几辆，造出来谁管</h3>
+<ol>
+<li><code>UnitRoles.ini</code> 的 <code>Miner</code>、<code>Refinery</code> 决定认谁。游戏规则决定矿厂落地送什么车、车能进哪座矿厂。</li>
+<li><a href="YURI/CounterProduction.xlsx" title="YURI/CounterProduction.xlsx" class="file">CounterProduction.xlsx</a> 的 <code>Miners</code> 页管平时补多少。<strong><code>Countries</code> 填国家注册名</strong>，如 <code>Russians,Arabs</code>。只写阵营或只复制了国家页，新国家可能一直没有补车规则。<code>ID</code> 填车辆。</li>
+<li>复制相似的一行。原装苏军 <code>BaseCount=3</code>，<code>Target</code> 是 <code>BaseCount - SurvivalPressure</code>。<code>Rules</code> 页根据开局距离、敌我陆军价值差算压力。<code>FieldLimit</code> 为 <code>floor(EatenFieldsValue / 8000)</code>，按已覆盖矿田价值限制数量。目标会受 <code>MinCount</code>、<code>MaxCount</code> 约束，矿田上限最后再卡一次。不要把 3 理解为保底送 3 辆。</li>
+<li><a href="YURI/NexGen.ini" title="YURI/NexGen.ini" class="file">NexGen.ini</a> 的 <code>[HarvesterMicro]</code> 管怎么采。电脑开关 <code>AiMinerOptimize</code>，玩家开关 <code>PlayerMinerOptimize</code>。普通武装矿车照 <code>StandardMinerTypes=HARV</code>，超时空照 <code>ChronoMinerTypes=CMIN</code>，奴矿照 <code>SlaveMinerTypes=SMIN</code>。每种车只放一组，没列入的走游戏原有采矿逻辑。改掉犀牛或灰熊后也看看两项 <code>ThreatUnit</code> 的参照车。</li>
+<li>在 <code>Maneuver.xlsx</code> 给矿车用 <code>NONE</code>，别让它跟坦克冲。新奴矿要核对车辆和展开建筑的双向关系。原版尤里的 <code>SMIN</code> 与 <code>YAREFN</code> 有专门计数处理，换名后另验。</li>
+</ol>
+<p class="callout good"><strong>怎么验</strong>　看一辆车从出厂到找矿、装满、回厂卸空，再出发。然后在矿量足、目标数允许时打掉一辆，看有没有补。开着“显示各方金钱”观察收入，注意同时生产也在扣款。</p>
+</section><section id="08-让电脑造你想要的兵" data-num="8"><h2><span class="number">08</span>让电脑造你想要的兵</h2>
+<h3 id="例子一-给伊拉克加一辆新坦克">例子一　给伊拉克加一辆新坦克</h3>
+<p>假设你已经在游戏里注册了新车 <code>XTNK</code>，真人伊拉克能造，想让电脑也造。先用标准型，在陆路通的地图上试。以下第二行是教学示例，第一行是原装犀牛。</p>
+<ol>
+<li>打开 <a href="YURI/UnitScore.xlsx" title="YURI/UnitScore.xlsx" class="file">UnitScore.xlsx</a> 的 <code>Arabs</code> 页，找到第 12 行 <code>HTNK</code>。<strong>新增</strong>就复制一行，<strong>替换</strong>就改原行。保留老车时别出现两个相同 ID。</li>
+<li>按下表填。最后一格留空就是真的空着。</li>
+</ol>
+<div class="grid wide"><table>
+<thead>
+<tr class="data-line">
+<th>Name</th>
+<th>ID</th>
+<th>BaseScore</th>
+<th>Bonus</th>
+<th>CountPenalty</th>
+<th>CountLimit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="data-line">
+<td data-key="Name">Rhino Tank</td>
+<td data-key="ID">HTNK</td>
+<td data-key="BaseScore">100</td>
+<td data-key="Bonus"><code>NoEnemyLandConnection : -100</code></td>
+<td data-key="CountPenalty">0</td>
+<td data-key="CountLimit" class="empty"></td>
+</tr>
+<tr class="data-line">
+<td data-key="Name">新坦克</td>
+<td data-key="ID">XTNK</td>
+<td data-key="BaseScore">80</td>
+<td data-key="Bonus"><code>NoEnemyLandConnection : -80</code></td>
+<td data-key="CountPenalty">5</td>
+<td data-key="CountLimit">6</td>
+</tr>
+</tbody>
+</table>
+</div><ol start="3">
+<li>新车从 80 分起。没有对策配额时，已有两辆就减 10 分，达到 6 辆后这行不再补。没有陆路时再扣 80，分数不为正就不参加普通生产。要写多个 <code>Bonus</code>，在同一个格里换行，例如再加一行 <code>CashAfterT &lt; 1000 : -20</code>。</li>
+<li>去下一节给 <code>XTNK</code> 加打法。想让其他苏军也用，再改 <code>Nod</code>。想让 Kingslayer 用，还要改它实际读取的两本专表。</li>
+<li>如果 <code>XTNK</code> 彻底替代了 <code>HTNK</code>，在各工作簿用“查找范围为工作簿”搜索旧 ID，连条件里的 <code>OwnCount("HTNK")</code>、<code>EnemyCount("HTNK")</code>、任务的 <code>Types</code>、矿车逃跑参照单位也查一遍。按含义逐处改。只是多一辆车时，仍需保留旧车的规则。</li>
+</ol>
+<p>分数表示生产倾向。普通车辆还会考虑已有数量，步兵按自己的队列评分。对策缺口、矿车、救急和任务可能先占队列。给两辆车 100 和 80 分，不能据此保证固定比例。只想核对新车能否下单，可在测试副本临时把同队列的其他常规车基础分和奖励都清零，验完恢复。</p>
+<h3 id="例子二-敌方出了飞行兵怎么办">例子二　敌方出了飞行兵怎么办</h3>
+<p><a href="YURI/CounterProduction.xlsx" title="YURI/CounterProduction.xlsx" class="file">CounterProduction.xlsx</a> 的 <code>Arabs</code> 页有这两行。每行规定的是这一段敌人数量要增加多少对策兵力。</p>
+<div class="grid wide"><table>
+<thead>
+<tr class="data-line">
+<th>EnemyName</th>
+<th>EnemyID</th>
+<th>MinCount</th>
+<th>MaxCount</th>
+<th>CounterID</th>
+<th>PerEnemy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="data-line">
+<td data-key="EnemyName">Rocketeer</td>
+<td data-key="EnemyID">JUMPJET</td>
+<td data-key="MinCount">1</td>
+<td data-key="MaxCount">8</td>
+<td data-key="CounterID">HTK</td>
+<td data-key="PerEnemy">0.5</td>
+</tr>
+<tr class="data-line">
+<td data-key="EnemyName">Rocketeer</td>
+<td data-key="EnemyID">JUMPJET</td>
+<td data-key="MinCount">9</td>
+<td data-key="MaxCount" class="empty"></td>
+<td data-key="CounterID">HTK</td>
+<td data-key="PerEnemy">0.2</td>
+</tr>
+</tbody>
+</table>
+</div><p>敌方有 10 个飞行兵，前 8 个算 4 辆，后 2 个算 0.4 辆，合计向上取整为 5 辆防空车。已有 2 辆，缺口为 3 辆。同一敌人和同一对策的数量区间不能重叠。还要能生产、没碰到上限，并有钱、有空队列。</p>
+<h3 id="例子三-让电脑造一辆载人的战斗要塞">例子三　让电脑造一辆载人的战斗要塞</h3>
+<p>在 <code>UnitScore.xlsx</code> 的 <code>Passengers</code> 页找 <code>BFRT1</code>。<code>Vehicle</code> 写真实车辆 <code>BFRT</code>，<code>Infantry</code> 写 <code>E1*2+GGI*3</code>，意思是两名大兵加三名重装大兵。<code>BFRT1</code> 是这套组合的名字，别和已注册的真实单位重名。再在对应的生产或对策页引用组合名，在立回表给组合分配打法。确认车和乘客都能造、装得下、能上车，最后看满载的车是否出门。</p>
+</section><section id="09-让造出来的部队会打仗" data-num="9"><h2><span class="number">09</span>让造出来的部队会打仗</h2>
+<p>这里说的<strong>立回</strong>，指电脑拿到单位后怎么集结、走位、找目标、开火和撤退。打开 <a href="YURI/Maneuver.xlsx" title="YURI/Maneuver.xlsx" class="file">Maneuver.xlsx</a> 的 <code>Arabs</code> 页，第 13 行是原装犀牛。给上节的新车再加第二行。</p>
+<div class="grid wide"><table>
+<thead>
+<tr class="data-line">
+<th>Name</th>
+<th>ID</th>
+<th>Role</th>
+<th>MinCount</th>
+<th>NestRole</th>
+</tr>
+</thead>
+<tbody>
+<tr class="data-line">
+<td data-key="Name">犀牛坦克</td>
+<td data-key="ID">HTNK</td>
+<td data-key="Role">T1TANK</td>
+<td data-key="MinCount">3</td>
+<td data-key="NestRole">NESTMOV</td>
+</tr>
+<tr class="data-line">
+<td data-key="Name">新坦克</td>
+<td data-key="ID">XTNK</td>
+<td data-key="Role">T1TANK</td>
+<td data-key="MinCount">3</td>
+<td data-key="NestRole">NESTMOV</td>
+</tr>
+</tbody>
+</table>
+</div><ul>
+<li><code>Role</code> 是平时怎么打。<code>MinCount</code> 是出击所需的最低数量，留空无此门槛。填 3 不会帮你造 3 辆，生产上限只有 2 就可能一直等。第一局也可以先留空，观察能否出门。</li>
+<li><code>NestRole</code> 是附近有结盟电脑、共同规划时的打法。留空沿用 <code>Role</code>，两者共用 <code>MinCount</code>。优先级更高的任务可以先接管单位。</li>
+<li><code>Maneuver</code> 页有总开关 <code>Enabled</code> 和各项距离、时机参数。沿用表里已支持的角色名。自己写一个新英文单词，程序没有相应的动作可执行。</li>
+</ul>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>想要的效果</th>
+<th>先照哪种单位抄</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-key="想要的效果">普通主战车推进，警犬跟队</td>
+<td data-key="先照哪种单位抄"><code>HTNK → T1TANK</code>，<code>DOG → DOGTANK</code></td>
+</tr>
+<tr>
+<td data-key="想要的效果">普通作战步兵，或能展开的大兵</td>
+<td data-key="先照哪种单位抄"><code>E2 → JJ</code>，<code>E1 → GI</code></td>
+</tr>
+<tr>
+<td data-key="想要的效果">防空车，恐怖机器人</td>
+<td data-key="先照哪种单位抄"><code>HTK → COUNTER_AA</code>，<code>DRON → SPIDER</code></td>
+</tr>
+<tr>
+<td data-key="想要的效果">磁电或脑车，战斗要塞</td>
+<td data-key="先照哪种单位抄"><code>TELE / MIND → YURITANK</code>，<code>BFRT → YAOSAI</code></td>
+</tr>
+<tr>
+<td data-key="想要的效果">武直，战机，潜艇</td>
+<td data-key="先照哪种单位抄"><code>SCHP → WUZHI</code>，<code>BEAG → FTRMOV</code>，<code>SUB → T1NAVI</code></td>
+</tr>
+<tr>
+<td data-key="想要的效果">基地车，矿车，暂时只用基础守卫</td>
+<td data-key="先照哪种单位抄"><code>SMCV → MCVMOV</code>，<code>HARV → NONE</code>，<code>V3 → DUMMY</code></td>
+</tr>
+</tbody>
+</table>
+</div><p class="callout good"><strong>怎么验</strong>　先在一对一地图里看 <code>XTNK</code> 真的从重工驶出，能集结、离开基地、找到敌人并开火。再加相邻的电脑盟友测 <code>NestRole</code>。如果只看到了生产图标，还没有验到出厂和战斗。</p>
+</section><section id="10-让电脑造防御塔和用超武" data-num="10"><h2><span class="number">10</span>让电脑造防御塔和用超武</h2>
+<p>先查游戏里这个建筑走哪条建造队列。普通建筑看 <code>DevMode.xlsx</code>，防御栏的项目看 <a href="YURI/Defense.xlsx" title="YURI/Defense.xlsx" class="file">Defense.xlsx</a>。原装铁幕和核弹发射井也在防御表里。超武建好之后怎么选目标，另看 <a href="YURI/SuperWeapons.ini" title="YURI/SuperWeapons.ini" class="file">SuperWeapons.ini</a>。</p>
+<h3 id="照着防空炮做一座新塔">照着防空炮做一座新塔</h3>
+<ol>
+<li>在 <code>Defense.xlsx</code> 的 <code>Settings</code> 页检查 <code>Enabled=yes</code>。<code>MobileAir</code>、<code>NavalBombardment</code>、<code>Infiltrators</code> 分别列出机动空军、海上远程火力和渗透单位。新威胁也要补进去。</li>
+<li>复制 <code>Arabs</code> 页的 <code>NAFLAK</code> 行，把 <code>ID</code> 换成自己的塔。先用简单试验值，<code>Base</code> 填 20，<code>Cap</code> 填 1，<code>Feedback</code> 填 0，<code>Placement</code> 填 <code>AntiAir</code>，其他条件先清空。正常情况下能造、有钱、有位置就有机会选它。确认能落地后再改回你想要的条件。</li>
+<li>原装防空炮 <code>Base=0</code>，<code>Feedback=-20</code>，<code>Bonus</code> 写 <code>NavalBombardmentLosing:40; EnemyMobileAirValue&gt;=5000:20</code>。这里多条奖励用英文分号隔开。普通防御只考虑合格的正分项，最高分并列就等概率抽取。补电或等格子时可以保留这次选择。</li>
+<li><code>Placement</code> 决定位置。<code>Front</code> 靠前，<code>AntiAir</code> 尽量罩住高价值建筑，<code>Ini</code> 参考 INI 分组。防空选址不把同 ID 的塔当成保护价值，已被同类塔覆盖的其他建筑按一半价值算。同分优先拉开两塔距离。</li>
+<li><code>Pull</code> 如 <code>NATECH,0.5</code>，在目标得正分又暂时造不了时，给指定前置建筑增加相应的建造意愿。<code>PullGroup</code> 相同且指向同一前置时取组内最高贡献。想让它能补高科，发展表里也得有这座高科。</li>
+</ol>
+<p class="callout note"><strong>带星号的 ID 有特殊用途。</strong> <code>NALASR*</code> 是先造好、等遇险再放的哨戒炮。<code>Release</code> 定放置时机，例如 <code>HomeLosing,UnhandledIntruder</code>。<code>SellWhenIdle</code> 涉及闲时变卖。要做普通落地塔就复制普通塔，别把星号带过去。</p>
+<h3 id="超武建好了却不用">超武建好了却不用</h3>
+<p>先开房间超武选项，等建筑有电、冷却完成。到 <code>SuperWeapons.ini</code> 查 <code>[Settings] Enabled=yes</code>。<code>[Groups]</code> 等号左边填<strong>超武注册名</strong>，右边套现有施放逻辑。下面是文件中的真实写法。</p>
+<div class="snippet"><div class="cap"><span>INI</span><button type="button" class="copy">复制</button></div><pre><code class="language-ini">[Groups]
+NukeSpecial=MajorSP
+IronCurtainSpecial=IroCurtainSP
+ChronoSphereSpecial=ChronoSphereSP
+</code></pre>
+</div><p>铁幕右边确实拼成 <code>IroCurtainSP</code>，照原文保留。<code>IronMinimumValue=1800</code> 是没有专用小队时临战保护的价值门槛，<code>ProtectionBuildings</code> 是保护建筑名单。换了超武类型、作用范围或目标限制，分别测试能否选中目标和实际施放。凭空增加一个新组名不会实现新技能。</p>
+</section><section id="11-教电脑做特殊任务" data-num="11"><h2><span class="number">11</span>教电脑做特殊任务</h2>
+<p>打开 <a href="YURI/SpecialTasks.xlsx" title="YURI/SpecialTasks.xlsx" class="file">SpecialTasks.xlsx</a>。<code>Settings</code> 页改开关，国家或阵营页从左往右<strong>一列一个任务</strong>。复制一列最接近的任务，按左边 <code>Key</code> 逐格填。想新增就给列头起唯一名字，想覆盖阵营已有任务就用原列头。</p>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>要填的地方</th>
+<th>怎么填</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-key="要填的地方"><code>Name</code>、<code>Action</code></td>
+<td data-key="怎么填">前者写给人看，后者必须是已经实现的动作。比如抢建筑用 <code>Capture</code>，驻军用 <code>Garrison</code></td>
+</tr>
+<tr>
+<td data-key="要填的地方"><code>Uses</code></td>
+<td data-key="怎么填">留空尝试一次，正整数控制尝试次数，<code>/</code> 可以反复尝试。尝试不保证成功</td>
+</tr>
+<tr>
+<td data-key="要填的地方"><code>StartTrigger</code>、<code>StartT</code>、<code>WindowT</code></td>
+<td data-key="怎么填"><code>OpeningMode</code> 从进入固定开局算起。<code>StartT</code> 定开始时间，<code>WindowT</code> 定随机等多久。1 T 是 1260 游戏帧，实际秒数随游戏速度变化</td>
+</tr>
+<tr>
+<td data-key="要填的地方"><code>Probability</code></td>
+<td data-key="怎么填">填 <code>1</code> 必试，<code>0.5</code> 或 Excel 数值 50% 表示一半。调试时先用 1，窗口先填 0</td>
+</tr>
+<tr>
+<td data-key="要填的地方"><code>Unit</code>、<code>Count</code>、<code>Types</code>、<code>Radius</code></td>
+<td data-key="怎么填">派谁、多少个、搜哪些目标、搜多远。各动作实际用到的参数不同</td>
+</tr>
+<tr>
+<td data-key="要填的地方"><code>Transport</code>、<code>Product</code></td>
+<td data-key="怎么填">载具或本动作需要的产品。要按同类任务填写。辐射车可引用组合名，防快攻则填防御建筑</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>先试抢油井。</strong> 在 <code>Arabs</code> 页找到 <code>CaptureOpening</code> 列，保留 <code>Action=Capture</code>，<code>Unit</code> 换成你能造的工程师，<code>Types</code> 先只写 <code>CAOILD</code> 或自己的油井 ID。原表 <code>Radius=38</code>，<code>EnemyCloserReject=yes</code>。选一张油井近、敌人远的图。看工程师能否生产、走到油井、占领并使油井易主。没有合适目标时换图再验。</p>
+<p><strong>再试苏军大图防快攻。</strong> 原装通用表 <code>Arabs</code>、<code>Nod</code> 页都有 <code>AntiRush</code> 列。改了坦克，先补 <code>Types</code> 的敌我坦克名单。以下条件要一起看。</p>
+<ul>
+<li>己方还没有名单内的坦克，敌我建筑外围之间有陆路，最短路至少 <code>MinRoute=60</code> 格。隔海无路不触发。</li>
+<li>敌方坦克正在射程内攻击本家的矿车或建筑。参战地面部队连同随行成员合计价值低于 <code>MaxValue=5000</code>，正好 5000 不算。</li>
+<li><code>Radius=15</code> 用来跟踪靠近矿车或建筑的坦克，仍在攻击的也保留。<code>Unit=DRON</code> 走车辆队列，<code>Product=NALASR</code> 用来放哨戒炮。换 MOD 时要保证这两件东西能生产和放置。</li>
+<li>重工已决定生产或正在生产的一辆矿车先完成。来袭坦克离开、被寄生或阵亡，任务停止追加订单，已开工的正常交付。Kingslayer 原装专表没有这一列。</li>
+</ul>
+<p>其他动作可对着现有页找。<code>Arabs</code> 有铁幕小队、偷家和辐射车。<code>GDI</code> 有超时空小队、盟军偷家和资源岛。<code>YuriCountry</code> 有狂兽人、神经突击车、脑车过载和俘虏。改了电厂，还要查 <code>Settings</code> 的 <code>DrainPlants</code> 防吸电名单。任务里某些兵种、兵营检查和技能操作仍写在程序里，换了全新阵营要逐个验证。</p>
+</section><section id="12-按玩法补齐难度和特殊机制" data-num="12"><h2><span class="number">12</span>按玩法补齐难度和特殊机制</h2>
+<h3 id="三档难度分开调">三档难度分开调</h3>
+<p>下表是本版 <a href="YURI/NexGen.ini" title="YURI/NexGen.ini" class="file">NexGen.ini</a> 的 <code>[Difficulty]</code> 实际值。用档位前缀加键名，例如 <code>Easy_InitMoney=0.8</code>。改完开新局。改工作簿不会跟着改这些倍率。</p>
+<div class="grid wide"><table>
+<thead>
+<tr class="data-line">
+<th>大厅难度</th>
+<th>文件后缀</th>
+<th>开局钱 InitMoney</th>
+<th>价格 Discount</th>
+<th>跨科技 IgnoreTechTree</th>
+<th>复制 GodsToy</th>
+<th>普通攻防 BodyStrength</th>
+</tr>
+</thead>
+<tbody>
+<tr class="data-line">
+<td data-key="大厅难度">娱乐型</td>
+<td data-key="文件后缀"><code>_Easy</code></td>
+<td data-key="开局钱 InitMoney">0.8</td>
+<td data-key="价格 Discount">1.0</td>
+<td data-key="跨科技 IgnoreTechTree">no</td>
+<td data-key="复制 GodsToy">no</td>
+<td data-key="普通攻防 BodyStrength">0.75</td>
+</tr>
+<tr class="data-line">
+<td data-key="大厅难度">标准型</td>
+<td data-key="文件后缀"><code>_Normal</code></td>
+<td data-key="开局钱 InitMoney">1.0</td>
+<td data-key="价格 Discount">1.0</td>
+<td data-key="跨科技 IgnoreTechTree">no</td>
+<td data-key="复制 GodsToy">no</td>
+<td data-key="普通攻防 BodyStrength">1.0</td>
+</tr>
+<tr class="data-line">
+<td data-key="大厅难度">Kingslayer</td>
+<td data-key="文件后缀"><code>_Hard</code></td>
+<td data-key="开局钱 InitMoney">1.0</td>
+<td data-key="价格 Discount">0</td>
+<td data-key="跨科技 IgnoreTechTree">yes</td>
+<td data-key="复制 GodsToy">yes</td>
+<td data-key="普通攻防 BodyStrength">1.0</td>
+</tr>
+</tbody>
+</table>
+</div><ul>
+<li><code>Income</code> 是采矿收入倍率，<code>BuildSpeed</code> 是建造速度倍率。本版三档这两项都为 1.0。<code>Discount=0</code> 免订单费用，仍要花建造时间。维修等其他花费照旧。</li>
+<li><code>GodsToy=yes</code> 让同类兵营、重工或船厂按一份订单分别出兵，空指部不复制。<code>IgnoreTechTree=yes</code> 可以跨阵营并跳过科技前置，生产设施、地图科技等级、数量限制和房间超武开关仍需检查。</li>
+<li><code>BodyStrength</code> 只调普通攻防。攻击方乘，防守方除，与各自的火力和防御附加效果（AE）相乘。娱乐型打无加成玩家约为 75%，反过来约为 133%。双方同倍率会相抵，实际伤害还有取整。缺项、无效或非正数按 1.0。它不改变最大血量、移速、装填和心控、起吊等特殊效果。</li>
+</ul>
+<p class="callout note"><strong>别拿原装 Kingslayer 验普通经济。</strong> <a href="YURI/ModeSelect_Hard.xlsx" title="YURI/ModeSelect_Hard.xlsx" class="file">固定开局</a> 初始资金至少 4000 时依次造 <code>NANRCT</code>、<code>NAHAND</code>、<code>GAWEAP</code>。低于 4000 时是本国电厂、兵营、重工。两条都没有矿厂。<a href="YURI/DevMode_Hard.xlsx" title="YURI/DevMode_Hard.xlsx" class="file">发展表</a> 也没有矿厂。<a href="YURI/CounterProduction_Hard.xlsx" title="YURI/CounterProduction_Hard.xlsx" class="file">对策表</a> 的 <code>Default</code> 和 <code>Miners</code> 只有表头，<code>Rules</code> 仍会计算生存压力。<code>ReserveRichOrder=yes</code> 在需要付费时为高资金开局留钱，当前免费。</p>
+<p>如果要困难档也正常采矿，先备份七本 Hard 表。最简单的起点是把它们移出 <code>YURI</code>，让该档回到已经调好的通用表，同时把 <code>Hard_Discount</code> 改回 1.0，<code>Hard_IgnoreTechTree</code>、<code>Hard_GodsToy</code> 设为 <code>no</code>。要保留专表，就同时改开局、发展、补车和跨阵营订单。只关闭跨科技可能让它卡在第一座外军建筑。</p>
+<p>反过来，做不采矿的玩法时，两条固定顺序和可用发展页的实际建筑项都要去掉矿厂。开启跨科技时还要检查其他可选页。条件文字里提到矿厂不影响判断。这样电脑可以跳过等首矿落地这一步，照旧朝矿区延伸，仍受合法摆位限制。</p>
+<h3 id="其他开关按需查">其他开关按需查</h3>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>想改什么</th>
+<th>到哪里找</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-key="想改什么">哪些建筑挨打就修，哪些要留够钱再修</td>
+<td data-key="到哪里找"><code>NexGen.ini → [RepairMechanism]</code> 的 <code>HitRepairList</code>、<code>CashRepairList1/2</code> 和 <code>CashLimit1/2</code></td>
+</tr>
+<tr>
+<td data-key="想改什么">快被摧毁时卖楼、重复矿厂、苏军核电后卖小电厂</td>
+<td data-key="到哪里找"><code>[SellMechanism]</code> 的 <code>EmergencySell</code>、<code>EmergencySellBuildings</code>、<code>SellRedundantRefineries</code>、<code>SellSovietPowerAfterNuclear</code>。这几类行为分别开关，建筑本身也得能出售</td>
+</tr>
+<tr>
+<td data-key="想改什么">识破间谍、幻影、隐形</td>
+<td data-key="到哪里找"><code>[YiYanDZhen]</code> 下分档的 <code>AntiSpy</code>、<code>AntiMirage</code>、<code>AntiCloak</code></td>
+</tr>
+<tr>
+<td data-key="想改什么">队友响应信标、投降、主工厂选择</td>
+<td data-key="到哪里找"><code>[AICoordination]</code> 的 <code>Enabled</code> 和 <code>Ratio</code>，以及 <code>[FinishingTouches]</code> 的 <code>SurrenderValueThreshold</code>、<code>PrimaryFactoryMode</code>、<code>PrimaryAirFactoryMode</code></td>
+</tr>
+<tr>
+<td data-key="想改什么">电脑觉得打不打得过</td>
+<td data-key="到哪里找"><a href="YURI/CombatEstimate.ini" title="YURI/CombatEstimate.ini" class="file">CombatEstimate.ini</a> 的 <code>[Estimate]</code>，如 <code>MaxFrames</code>、<code>CloseMargin</code>、<code>StrongMargin</code>。先把武器和护甲对准，再调判断门槛</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="电脑队友合编">电脑队友合编</h3>
+<p>互相结盟且开局点双向陆路在 30 格内的电脑可以连成一组，也可经其他盟友连通。本版称为“队邻”。它们一起规划立回，仍由各家生产和发令。失去最后一个电脑队邻后恢复普通打法。</p>
+<p><code>NESTMOV</code> 发现 68 格内有可达的敌方建造厂时优先前压，否则按分兵规则作战。<code>NESTDOGMOV</code> 跟队挡炮并避开擅长杀兵的敌人。通用表里法国主战车也能合编，遥控坦克保留 <code>YAOKONG</code>，尤里步兵 <code>YURI</code> 用 <code>JJ</code>。困难档看 <a href="YURI/Maneuver_Hard.xlsx" title="YURI/Maneuver_Hard.xlsx" class="file">自己的立回表</a>。</p>
+<p><code>Maneuver</code> 页可增加 <code>SpreadInfantry</code>、<code>ReinforceField</code>、<code>PressAdvantage</code> 三个键，分别控制步兵分散与脱困、外队增援、占优时的接战处理。默认开启，填 <code>no</code> 关闭相应选项。</p>
+<h3 id="新单位想沿用旧的特殊操作">新单位想沿用旧的特殊操作</h3>
+<p>在 <code>UnitRoles.ini</code> 的已有段内合并下面的示例。左边换成自己的 ID。生产、立回和任务表仍用左边的真实 ID。</p>
+<div class="snippet"><div class="cap"><span>INI</span><button type="button" class="copy">复制</button></div><pre><code class="language-ini">[Aliases]
+NEWT=TELE
+NEWM=MIND
+NEWDEST=DEST
+NEWASW=ASW
+NEWBOMB=ASWBomb
+
+[Control]
+PsychicCountries=YuriCountry,Example
+</code></pre>
+</div><ul>
+<li>磁电和脑车先参考 <code>YURITANK</code>。磁电起吊还要有 <code>IsLocomotor=yes</code> 的实际弹头，<code>NESTMOV</code> 也会检查。脑车会尽量在射程边缘作战，磁电车会停车起吊、选落点松手。更换重力、速度或运动方式后重新实测。驱逐舰和反潜机要检查 <code>Spawns</code>、子机和炸弹。别名只能复用支持的操作。</li>
+<li>需要俘虏处理时再加 <code>PsychicCountries</code>，同时核对任务列。Hard 的 <code>Settings</code> 还有 <code>PsychicControl</code>、<code>ParasiteGrinder</code>、<code>AssignMutants</code>，分别涉及跨阵营心控、被寄生车辆回收和兽人分配。</li>
+<li>新护甲按 <code>[ArmorTypes]</code> 声明顺序接在原有 11 项后。保留默认倍率或继承，避免循环。核对 <code>Versus.护甲名</code> 与 <code>ForceFire</code>、<code>Retaliate</code>、<code>PassiveAcquire</code>。填写基础 <code>Verses</code> 时保留完整 11 项。</li>
+<li>自定义导弹看子机的 <code>Missile.Custom</code>，分别检查普通与精英的伤害、武器和弹头。不要假设精英武器会自动沿用普通武器。预测只计算能识别的成员，资料不全会偏高或偏低。伊文的拆弹、提前引爆和连锁也不能只看预测。拿同一目标实射验证。</li>
+</ul>
+<h3 id="修改电脑聊天">修改电脑聊天</h3>
+<p>开大厅的“AI聊天”，在 <code>NexGen.ini</code> 的 <code>[Chat]</code> 设 <code>Enabled=yes</code>，用 <code>Language=zh</code> 或 <code>Language=en</code> 切语言。用 UTF-8 打开 <a href="YURI/AIChat.ini" title="YURI/AIChat.ini" class="file">AIChat.ini</a>，保留段名、编号和 <code>{a}</code>、<code>{b}</code> 占位符，只改等号右边。例子放在原有的 <code>[test_mode]</code> 段。</p>
+<div class="snippet"><div class="cap"><span>INI</span><button type="button" class="copy">复制</button></div><pre><code class="language-ini">1.zh=[打我还开内挂啊|你这内挂能分我一半不]
+</code></pre>
+</div><p><code>[hello]</code> 是开场，<code>[clash]</code>、<code>[unit_hit]</code> 是交火和受击，<code>[help]</code> 是求援，<code>[miners_talk]</code> 是矿车话题。<code>[poker]</code>、<code>[groups]</code> 管闲聊和编队，<code>[lead]</code>、<code>[tail]</code> 管句首句尾。新编号不会新增触发条件。测试模式话题只有敌方真人开了测试模式才可能出现，每局至多一句。<code>.mildZh</code>、<code>.mildEn</code> 对应关闭粗口时的版本。空行会沿用内置内容。台词在本机显示，想让大家一样就一起分发。查 <code>NexGen.log</code> 的 <code>NCHAT AIChat.ini entries=</code>，要看具体发言可开 <code>Diagnostics=yes</code>。</p>
+</section><section id="13-照着接一个新国家" data-num="13"><h2><span class="number">13</span>照着接一个新国家</h2>
+<p>假设你给苏军 <code>Nod</code> 加了国家 <code>Example</code>，还用原来的电厂、兵营和基地车，换了重工 <code>FACTX</code>、普通矿车 <code>MINX</code>，新增主战车 <code>XTNK</code>。这些名字只演示填在哪。游戏里要先有对应的单位和国家。</p>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>顺序</th>
+<th>具体要改的地方</th>
+<th>怎么看做对了</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-key="顺序">1</td>
+<td data-key="具体要改的地方">游戏和完整规则里登记 <code>Example</code>，<code>Side=Nod</code>。补好建筑、矿车和坦克的权限、科技前置、工厂、矿车卸矿关系。大厅按正确序号加入该国</td>
+<td data-key="怎么看做对了">手选新国家能进图，真人能造三件新东西</td>
+</tr>
+<tr>
+<td data-key="顺序">2</td>
+<td data-key="具体要改的地方"><code>UnitRoles.ini</code> 只给 <code>[Roles.Example]</code> 写 <code>WarFactory=FACTX</code> 和 <code>Miner=MINX</code>。不改整个 <code>Nod</code></td>
+<td data-key="怎么看做对了">其他苏军仍用 <code>NAWEAP</code> 和 <code>HARV</code></td>
+</tr>
+<tr>
+<td data-key="顺序">3</td>
+<td data-key="具体要改的地方"><code>ModeSelect</code> 若开局只用四个通用词就可沿用 <code>Nod</code>。自救行点名了旧重工，复制整页为 <code>Example</code>，把 <code>SellOrder</code> 中的 <code>NAWEAP:keep1</code> 改为 <code>FACTX:keep1</code></td>
+<td data-key="怎么看做对了">两种起始资金都能走到新重工</td>
+</tr>
+<tr>
+<td data-key="顺序">4</td>
+<td data-key="具体要改的地方"><code>DevMode</code> 复制 <code>Nod</code> 为 <code>Example</code>，替换重工行。<code>NexGen.ini</code> 补建筑延伸、维修、变卖名单，把 <code>MINX</code> 加到 <code>StandardMinerTypes</code></td>
+<td data-key="怎么看做对了">重工会摆、能修，矿车找到矿并交钱</td>
+</tr>
+<tr>
+<td data-key="顺序">5</td>
+<td data-key="具体要改的地方"><code>CounterProduction</code> 的 <code>Miners</code> 复制苏军那一行，<code>Countries</code> 只填 <code>Example</code>，<code>ID</code> 改 <code>MINX</code>。对策和苏军相同就沿用 <code>Nod</code></td>
+<td data-key="怎么看做对了">打掉矿车后，有钱有矿能再造</td>
+</tr>
+<tr>
+<td data-key="顺序">6</td>
+<td data-key="具体要改的地方"><code>UnitScore</code>、<code>Maneuver</code> 各复制整张 <code>Nod</code> 为 <code>Example</code>，旧矿车换 <code>MINX</code>，再按第 08、09 步加车和打法</td>
+<td data-key="怎么看做对了">新车出厂参战，矿车不跟队冲锋</td>
+</tr>
+<tr>
+<td data-key="顺序">7</td>
+<td data-key="具体要改的地方"><code>Defense</code>、<code>SpecialTasks</code> 先继承 <code>Nod</code>。需要识别新坦克时，复制完整 <code>AntiRush</code> 列到国家页并把 <code>XTNK</code> 加入 <code>Types</code>。会遇到新车的其他国家也检查一次</td>
+<td data-key="怎么看做对了">新国家能触发目标任务，原苏军的其他任务仍在</td>
+</tr>
+<tr>
+<td data-key="顺序">8</td>
+<td data-key="具体要改的地方">逐本处理使用中的难度专表，再测一次原来的苏俄和伊拉克</td>
+<td data-key="怎么看做对了">新旧国家都能玩，换档也不读错表</td>
+</tr>
+</tbody>
+</table>
+</div><p>做<strong>全新阵营</strong>时，先在游戏和合并稿里登记阵营及所属国家。把最相近的阵营页复制成自己的阵营注册名，七本表都走一遍。先留能用的建筑、兵种和动作，按第 04 步核对基础身份，再把每个国家加入适合它的 <code>Miners</code> 行。原版明明能用，换了 ID 却失效时，特别留意三处。</p>
+<ul>
+<li><strong>抢建筑和驻军。</strong> 当前有一处等待步兵生产的判断直接检查 <code>NAHAND</code>、<code>GAPILE</code>、<code>YABRCK</code>。全新兵营即使能正常出兵，也要专门试这两类任务。</li>
+<li><strong>战机。</strong> 原装战机的特殊生产计算点名 <code>BEAG</code>、<code>ORCA</code>，停机位看 <code>GAAIRC</code> 和 <code>AMRADR</code> 的 <code>NumberOfDocks</code>。给新飞机填 <code>FTRMOV</code> 只能指定打法，不能替它完成这部分适配。</li>
+<li><strong>奴矿。</strong> 普通身份识别可以看展开关系，发展表还专门合计尤里 <code>SMIN</code> 和 <code>YAREFN</code>。换了两种形态的 ID，分别在展开和收起时核对是否重复补造。</li>
+</ul>
+<p>这些地方如果复现了问题，需由维护程序的人核对对应判断。继续抬高生产分解决不了注册名不匹配。</p>
+</section><section id="14-开一局看电脑到底做了什么" data-num="14"><h2><span class="number">14</span>开一局看电脑到底做了什么</h2>
+<ol>
+<li>从测试副本的 <code>启动游戏.bat</code> 进遭遇战。普通陆地图，固定出生点和国家。先一台标准型电脑，正常科技、有矿、陆路互通。先用够走完开局的资金，再用低资金测备用顺序。</li>
+<li>勾选“全图可见”“显示各方金钱”“保存录像”。关掉“测试模式”，它会改变玩家与电脑的伤害，还会挡住心控、起吊、寄生和超时空抹除等操作。</li>
+<li>先别进攻，观察展开、第一轮建筑、交矿和出兵。再派兵到对方基地附近，观察防守。测防空就实际出飞机，测抢油井就选有油井的图。每次只改一件事，保留原表方便退回。</li>
+<li>退到大厅，按修改时间查这一局的文件。保存录像得到的是对局数据。要画面和声音得另录。</li>
+</ol>
+<h3 id="按顺序看三个地方">按顺序看三个地方</h3>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>搜什么</th>
+<th>能确认什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-key="位置"><code>YURI\Client\RA2AI\Logs\launcher.log</code></td>
+<td data-key="搜什么"><code>SESSION START</code>、<code>bot=true</code>、<code>Rust AI PID</code></td>
+<td data-key="能确认什么">本局是否启动决策程序。联机客端看到 <code>bot=false</code> 可以正常</td>
+</tr>
+<tr>
+<td data-key="位置">同目录最新的 <code>*-bot.log</code></td>
+<td data-key="搜什么"><code>connected</code>、<code>ready f=</code>、<code>books h=</code>、下一行文件名、<code>actors</code></td>
+<td data-key="能确认什么">连接上了吗，哪家电脑、哪个国家、哪个难度，具体读取了哪七本</td>
+</tr>
+<tr>
+<td data-key="位置"><code>YURI\NexGen.log</code></td>
+<td data-key="搜什么"><code>NexGen.dll</code>、<code>AI难度套用</code>、<code>NTECH config</code>、<code>NMIN assign</code>、<code>NMIN unloaded</code></td>
+<td data-key="能确认什么">游戏侧组件、倍率、跨科技、派车和卸矿。矿车细查可临时打开 <code>MinerDecisionLog</code> 和 <code>DockTrace</code></td>
+</tr>
+</tbody>
+</table>
+</div><p>本版一局标准型伊拉克的日志摘录如下。文件列表后还有各模块的读表状态。</p>
+<div class="snippet"><div class="cap"><span>本局日志</span><button type="button" class="copy">复制</button></div><pre><code class="language-text">books h=1 country=Arabs level=Normal
+Normal ModeSelect.xlsx,DevMode.xlsx,UnitScore.xlsx,CounterProduction.xlsx,Maneuver.xlsx,SpecialTasks.xlsx,Defense.xlsx
+</code></pre>
+</div><p>这家是 <code>h=1</code>，读的是无后缀七本。<code>books</code> 能确认文件，具体哪个页生效还要按第 05 步判断。继续搜 <code>#1 cash=</code> 看这家的钱和现存单位，搜 <code>立回 h1</code> 看角色和编队。<code>error=None</code> 表示这个模块没有报读表错误。<code>error=Some</code>、<code>retained</code> 或 <code>ERROR</code> 要看后面的具体文件和原因。生产表和对策表一起读取，一本有错，两本的修改都可能没生效。<code>sent</code>、<code>ok</code> 只是指令记录，是否落地、出厂、交矿和打出伤害要看后续状态。</p>
+<p>开了录像后，<code>YURI\Client\RA2AI\Records\本局编号\</code> 通常有 <code>map.ini</code>、<code>spawn.ini</code>、当局工作簿、日志、<code>manifest.json</code> 和 <code>record.pb.gz</code>。排错时另外留好对应的基础规则版本、<code>UnitRoles.ini</code> 和改动清单。录像目录不包含完整 MOD。</p>
+<h3 id="发布前逐项打勾">发布前逐项打勾</h3>
+<div class="done"><span id="count" aria-live="polite">验收清单</span><button id="clear" type="button">清空勾选</button></div><ul class="tasks">
+<li><label><input type="checkbox" value="1"><span>同一个国家，正常钱和低钱都能展开、通电、出重工，经济没有卡死。</span></label></li>
+<li><label><input type="checkbox" value="2"><span>矿车至少完成一轮交矿，丢车后能按设定补。无矿玩法另验能否继续发展。</span></label></li>
+<li><label><input type="checkbox" value="3"><span>目标单位真的出厂，能集结、出门、开火。没有把矿车当战斗车。</span></label></li>
+<li><label><input type="checkbox" value="4"><span>遇到空军时会补防空，塔能落地。主打的特殊任务和超武见过实际效果。</span></label></li>
+<li><label><input type="checkbox" value="5"><span>每个可选国家至少试一次，保留的难度逐档确认文件和倍率。海军、岛图、合编按 MOD 支持范围另测。</span></label></li>
+<li><label><input type="checkbox" value="6"><span>导出后的玩家副本重新开过局，玩法与开发副本一致。联机另按第 16 步测。</span></label></li>
+</ul>
+</section><section id="15-制作玩家用的规则包" data-num="15"><h2><span class="number">15</span>制作玩家用的规则包</h2>
+<p>只有自己开发时，可以继续用 <code>data\rulesmd.ini</code>。发给玩家有两种做法。允许公开完整基础规则就保留这份明文，跳到第 16 步更新清单。想少带一份完整明文，就按下面步骤导出。本节操作要用到<strong>已经验证过的开发副本</strong>。</p>
+<ol>
+<li>退出游戏和大厅。完整复制一份接入测试目录，例如 <code>D:\MyMod\玩家版</code>。后续只有玩家版要移走基础明文，开发副本留着。</li>
+<li>回到 <code>D:\MyMod\接入测试</code>，确认同级能看见 <a href="%E5%AF%BC%E5%87%BAAI%E8%A7%84%E5%88%99.ps1" title="导出AI规则.ps1" class="file">导出AI规则.ps1</a>、<code>bot</code>、<code>data</code>、<code>mp-files.json</code>。在资源管理器地址栏输入 <code>powershell</code> 回车。出现的窗口就在这个文件夹里。</li>
+<li>如果采用第 03 步的目录结构，可以直接复制下面一行。输出目录必须是<strong>还不存在</strong>的新名字。上次失败也可能留下空目录，重试就换 <code>导出 v2</code>。</li>
+</ol>
+<div class="snippet"><div class="cap"><span>PowerShell</span><button type="button" class="copy">复制</button></div><pre><code class="language-powershell">.\导出AI规则.ps1 -Rules '.\data\rulesmd.ini' -OutputDirectory '..\导出 v1'
+</code></pre>
+</div><ol start="4">
+<li>打开测试目录旁边新出现的 <code>导出 v1</code>。只会得到两份文件。按照下表放进<strong>玩家版</strong>。先备份玩家版旧清单，别把 <code>导出 v1</code> 文件夹本身套进去。</li>
+</ol>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>导出的文件</th>
+<th>放到哪里</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-key="导出的文件"><code>导出 v1\data\NexGen.rules</code></td>
+<td data-key="放到哪里"><code>玩家版\data\NexGen.rules</code></td>
+</tr>
+<tr>
+<td data-key="导出的文件"><code>导出 v1\mp-files.json</code></td>
+<td data-key="放到哪里"><code>玩家版\mp-files.json</code></td>
+</tr>
+</tbody>
+</table>
+</div><ol start="5">
+<li>把 <code>玩家版\data\rulesmd.ini</code> 移到玩家版外。保留 MOD 游戏本身需要的 MIX、散装规则、资源和地图。如果发布靠 MIX，检查 <code>玩家版\YURI\rulesmd.ini</code> 有没有遗留的测试覆盖。如果游戏必须靠散装文件运行，就保留它。</li>
+<li>从玩家版启动，重做第 14 步的关键试局，退出再核对清单。建筑种类或占地改过时，游戏会写出 <code>YURI\nx_footprints.txt</code>，用实际运行后确认过的版本核对。</li>
+</ol>
+<p class="callout note"><strong>导出能做什么。</strong> 脚本读取你给它的完整规则，生成 AI 需要的压缩数据，把清单里的 <code>data/rulesmd.ini</code> 改为 <code>-</code>，写入 <code>data/NexGen.rules</code> 的摘要，并给版本名加 <code>-pack</code>。它不替你打包游戏，也不会更新工作簿、INI、DLL 或新 MIX 的记录。规则包仍能解析出单位名和部分数值。若在意保密，发布前检查整个玩家目录里有哪些明文。</p>
+</section><section id="16-更新联机清单并发给玩家" data-num="16"><h2><span class="number">16</span>更新联机清单并发给玩家</h2>
+<h3 id="先分清两个检查">先分清两个检查</h3>
+<ul>
+<li><strong>目录里的 <code>检查联机版本.bat</code></strong> 用 <a href="mp-files.json" title="mp-files.json" class="file">mp-files.json</a> 对照当前文件。每条记录左边是相对路径，右边是一串根据文件内容计算出来的数字和字母，叫 SHA-256 摘要。<code>-</code> 表示这个位置应该没有文件。清单里没有列出的新文件不会自动检查。</li>
+<li><strong>大厅的文件检查</strong> 还看 <a href="YURI/Resources/FHCConfig.ini" title="YURI/Resources/FHCConfig.ini" class="file">FHCConfig.ini</a> 等设置。增加需要各端一致的 <code>YURI</code> 内 MOD 资源，可在 <code>[FilenameList]</code> 末尾按下一个不重复的编号添加，如原表末尾是 51，就用 <code>52=MyMod.mix</code>。这里的路径从 <code>YURI</code> 算起。新增文件也要纳入作者清单。改大厅版本显示用 <a href="YURI/Resources/ClientDefinitions.ini" title="YURI/Resources/ClientDefinitions.ini" class="file">ClientDefinitions.ini</a> 的 <code>LocalVersion</code>。只改 JSON 的版本名不会改大厅显示。</li>
+</ul>
+<h3 id="按你亲自改过的文件更新">按你亲自改过的文件更新</h3>
+<ol>
+<li>先在<strong>玩家版</strong>运行 <code>检查联机版本.bat</code>。把每个“文件差异”与自己的改动逐一对照。陌生 DLL、漏复制的表、意外出现的散装规则，先查明来源。没有差异也要检查自己新增的资源有没有列进清单。</li>
+<li>只换了基础规则包、其他文件全没改而且检查通过，可以跳到下面的两端试局。否则备份清单到玩家版外，在<strong>玩家版根目录</strong>打开 PowerShell。</li>
+<li>复制下面整段，先在文本编辑器里改最前面的三项，再粘贴运行。它只输出一份 <code>mp-files.review.json</code> 供复核，原清单仍在。</li>
+</ol>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>要改的变量</th>
+<th>举例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-key="要改的变量"><code>$version</code></td>
+<td data-key="举例">换成这次发布的名称，如 <code>MyMod-1.0</code></td>
+</tr>
+<tr>
+<td data-key="要改的变量"><code>$changed</code></td>
+<td data-key="举例">只填确认新增、修改的路径。示例是两本表。如果还改了身份和大厅，就继续加 <code>'YURI/UnitRoles.ini'</code>、<code>'YURI/Resources/FHCConfig.ini'</code> 等。各项用英文逗号隔开，路径用正斜杠</td>
+</tr>
+<tr>
+<td data-key="要改的变量"><code>$removed</code></td>
+<td data-key="举例">明确撤下的可选文件。例如 <code>@('YURI/UnitScore_Normal.xlsx')</code>。没有就保留 <code>@()</code></td>
+</tr>
+</tbody>
+</table>
+</div><p class="callout note"><strong>如果改了 <code>YURI/NexGen.ini</code></strong>，请先让玩家版的 <code>[Chat]</code> 段沿用本版原装六行设置及写法。检查器会把个人聊天偏好还原为默认值再计算，这样下面的普通文件摘要才会和它一致。六行分别为 <code>Enabled=yes</code>、<code>Language=zh</code>、<code>StrongLanguage=yes</code>、<code>Diagnostics=no</code>、<code>HotkeyHints=yes</code>、<code>MatchEvents=yes</code>。只改个人聊天偏好时，无须更新这项。<code>AIChat.ini</code> 原装也不参与核心核对。</p>
+<div class="snippet"><div class="cap"><span>PowerShell</span><button type="button" class="copy">复制</button></div><pre><code class="language-powershell">&amp; {
+    $ErrorActionPreference = 'Stop'
+    $version = 'MyMod-1.0'
+    $changed = @('YURI/UnitScore.xlsx', 'YURI/Maneuver.xlsx')
+    $removed = @()
+
+    $root = (Get-Location).Path
+    $out = Join-Path $root 'mp-files.review.json'
+    if (Test-Path -LiteralPath $out) { throw '先处理上次的 review 文件' }
+    $m = Get-Content -LiteralPath '.\mp-files.json' -Raw -Encoding UTF8 |
+        ConvertFrom-Json
+    $m.version = $version
+    foreach ($name in ($changed + $removed)) {
+        if ($name -notmatch '^(YURI|bot|data)/' -or $name -match '\\|:|\.\.') {
+            throw "请检查相对路径 $name"
+        }
+        $p = Join-Path $root $name
+        if ($name -in $removed) {
+            if (Test-Path -LiteralPath $p) { throw "文件还在 $name" }
+            $value = '-'
+        } else {
+            $value = (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant()
+        }
+        $m.files | Add-Member -MemberType NoteProperty -Name $name -Value $value -Force
+        Write-Output "$name  $value"
+    }
+    $json = $m | ConvertTo-Json -Depth 5
+    [IO.File]::WriteAllText($out, $json, [Text.UTF8Encoding]::new($false))
+    Write-Output "请复核 $out"
+}
+</code></pre>
+</div><ol start="4">
+<li>用文本编辑器核对新清单的版本名和刚列出的路径。确认后把旧 <code>mp-files.json</code> 移到玩家版外，将 <code>mp-files.review.json</code> 改名为 <code>mp-files.json</code>。文件扩展名要显示出来，防止尾巴多一个 <code>.json</code> 或 <code>.txt</code>。</li>
+<li>再运行 <code>检查联机版本.bat</code>。应显示“联机核心文件核对通过”。还有差异就针对报出的路径查。已添加新资源时总项数可以超过 116。版本名相同也要对照核对码，原装码只用于检查最初的副本。</li>
+</ol>
+<h3 id="用同一份玩家版试联机">用同一份玩家版试联机</h3>
+<ol>
+<li>发布包保留第 01 步的目录结构。清掉准备分发的副本中的个人记录、测试录像、存档、账号相关设置、旧清单备份和不打算公开的工程资料。不要把自己平时玩的整个目录原样发出去。打包后另找空目录解压，再跑一遍版本检查和启动。</li>
+<li>房主和客端用同一份成品，分别核对通过、核对码一致。再对照实际地图和清单外资源。各端用不同昵称，关掉表格和编辑器后进房。不要局中单方面保存配置。</li>
+<li>局域网先开一房，放一台目标国家电脑。房主负责电脑决策，客端跟随同步指令。双方核对开局、首辆新车、战斗和结算。房主战败后留到结束，当前没有房主迁移。纯真人联机不会启动 AI 决策进程。</li>
+<li>计划提供公网联机时，再用实际的 CnCNet 房间试一次。记录双方版本、核对码、地图、国家、难度和录像。局域网通过只能说明这次局域网试局的结果。</li>
+</ol>
+<h3 id="下次更新和回退">下次更新和回退</h3>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>这次改了什么</th>
+<th>下次要重做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-key="这次改了什么">基础规则、国家、科技树、武器或护甲</td>
+<td data-key="下次要重做什么">更新游戏和合并稿。用包发布就重新导出，再更新清单、复测</td>
+</tr>
+<tr>
+<td data-key="这次改了什么">只改七本表或 AI 的 INI</td>
+<td data-key="下次要重做什么">不用重导基础规则。把改过的文件放进玩家版，更新相关清单项并开新局</td>
+</tr>
+<tr>
+<td data-key="这次改了什么">只换一张地图</td>
+<td data-key="下次要重做什么">通常不重导。统一地图，检查本局地图是否覆盖关键字段，列入清单的地图也要更新摘要</td>
+</tr>
+<tr>
+<td data-key="这次改了什么">新增或撤下专表</td>
+<td data-key="下次要重做什么">更新清单中对应路径的摘要或 <code>-</code>，查 <code>books h=</code> 和文件列表，确认真的换了文件</td>
+</tr>
+<tr>
+<td data-key="这次改了什么">新版出问题</td>
+<td data-key="下次要重做什么">保留出错局的日志和录像。整体切回上一次验证过的游戏、规则、配置和清单，再用相同开局复查。只退一张表容易留下别的版本差异</td>
+</tr>
+</tbody>
+</table>
+</div></section><section id="17-按现象排查" data-num="17"><h2><span class="number">17</span>按现象排查</h2>
+<div class="grid"><table>
+<thead>
+<tr>
+<th>你看到的情况</th>
+<th>先查这里</th>
+<th>下一步</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-key="你看到的情况">大厅能开，点开始就退</td>
+<td data-key="先查这里">有没有覆盖启动器和扩展，通用七本表是否齐全</td>
+<td data-key="下一步">看下面的启动预检，再查 <code>YURI\Client\client.log</code> 和 <code>launcher.log</code></td>
+</tr>
+<tr>
+<td data-key="你看到的情况">提示端口被占用</td>
+<td data-key="先查这里">上一局是否还没退出</td>
+<td data-key="下一步">正常关闭旧对局。房主本地端口用 14521，不用改路由器</td>
+</tr>
+<tr>
+<td data-key="你看到的情况">电脑完全不动</td>
+<td data-key="先查这里">有无电脑位、房主的 <code>bot=true</code>、<code>Rust AI PID</code>、<code>ready</code>、<code>actors</code></td>
+<td data-key="下一步">没启动先查入口和依赖。已连接就看国家、模式页和安家行</td>
+</tr>
+<tr>
+<td data-key="你看到的情况">出生国家不对，只有随机时不对</td>
+<td data-key="先查这里"><code>Sides</code> 顺序、<code>RandomSelectors</code>、禁用序号</td>
+<td data-key="下一步">对照 <code>spawn.ini</code> 和 <code>country=</code>，再看地图有没有强制国家</td>
+</tr>
+<tr>
+<td data-key="你看到的情况">基地车出来一直不展开</td>
+<td data-key="先查这里"><code>MCV</code>、<code>Yard</code>、<code>DeploysInto</code>、<code>InitialSettlement</code></td>
+<td data-key="下一步">换一张平地试原地展开，核对占地和开局点</td>
+</tr>
+<tr>
+<td data-key="你看到的情况">造到某一步停了</td>
+<td data-key="先查这里">两条 <code>Order</code>、当时的钱和电量、首选建筑</td>
+<td data-key="下一步">用相同国家手造一次，查权限、前置、可摆位和房间限制</td>
+</tr>
+<tr>
+<td data-key="你看到的情况">重工后停止发展</td>
+<td data-key="先查这里"><code>Else → ScoreBuild</code>，发展页是否有合格且分数为正的建筑</td>
+<td data-key="下一步">查空白页、建筑 ID 大小写、数量上限和前置是否可补</td>
+</tr>
+<tr>
+<td data-key="你看到的情况">只送第一辆矿车，以后不造</td>
+<td data-key="先查这里"><code>Miners.Countries</code>、<code>FieldLimit</code>、<code>SurvivalPressure</code>、难度</td>
+<td data-key="下一步">检查首选车型和工厂权限。Hard 原装不下常规补车订单</td>
+</tr>
+<tr>
+<td data-key="你看到的情况">矿车出厂但不交钱</td>
+<td data-key="先查这里">车型分组、卸矿入口和矿厂匹配</td>
+<td data-key="下一步">看 <code>NMIN assign</code>、<code>NMIN unloaded</code>，区分没派车、堵门和不能卸货</td>
+</tr>
+<tr>
+<td data-key="你看到的情况">造兵表有新车，战场上没有</td>
+<td data-key="先查这里">实际命中的文件和页、<code>BaseScore</code>、<code>Bonus</code>、上限</td>
+<td data-key="下一步">查是否陆路断开、任务或对策占了重工，确认真的能出厂</td>
+</tr>
+<tr>
+<td data-key="你看到的情况">有车却不出门</td>
+<td data-key="先查这里"><code>Role</code>、<code>MinCount</code>、<code>NestRole</code>、是否被任务占用</td>
+<td data-key="下一步">看 <code>立回 h</code> 的角色与编队。查有没有能到达、能攻击的目标</td>
+</tr>
+<tr>
+<td data-key="你看到的情况">只改一个国家，其他兵突然不按原来打</td>
+<td data-key="先查这里">新国家页是否只有一行</td>
+<td data-key="下一步">对照第 05 步，复制完整阵营页再改。防御和任务按覆盖方式处理</td>
+</tr>
+<tr>
+<td data-key="你看到的情况">改了表没反应，或者旧策略还在</td>
+<td data-key="先查这里"><code>books h=</code>、<code>error=Some</code>、<code>retained</code></td>
+<td data-key="下一步">查难度、表头、重复 ID、Excel 公式和文件格式。保存关闭后重开</td>
+</tr>
+<tr>
+<td data-key="你看到的情况">读表报 <code>overlapping</code> 或 <code>missing survival pressure</code></td>
+<td data-key="先查这里">对策区间重叠，或 <code>Rules</code> 页缺压力规则</td>
+<td data-key="下一步">还原公共页，保留完整表头，逐段改数量边界</td>
+</tr>
+<tr>
+<td data-key="你看到的情况">特殊任务没发生</td>
+<td data-key="先查这里"><code>Settings</code>、动作名、目标、概率和触发条件</td>
+<td data-key="下一步">暂把概率改成 1，窗口改成 0，安排合适目标再试</td>
+</tr>
+<tr>
+<td data-key="你看到的情况">导出提示 <code>Expected a complete MOD rules file</code> 或 <code>Flatten</code></td>
+<td data-key="先查这里">输入文件缺必要段，或者还在引用别的文件</td>
+<td data-key="下一步">回第 03 步展开包含和继承，再换一个新输出目录</td>
+</tr>
+<tr>
+<td data-key="你看到的情况">检查通过，进房仍提示版本不同</td>
+<td data-key="先查这里">大厅版本、<code>FHCConfig.ini</code>、房间选项、地图、清单外资源</td>
+<td data-key="下一步">把双方文件放到同一发布版本，重开大厅再进房</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="可选的启动预检">可选的启动预检</h3>
+<p>如果已经从这个副本的大厅点过开局，目录里留着相应的 <code>YURI\spawn.ini</code> 和地图，退出对局后可以在副本根目录的 PowerShell 中运行下面三行。只做启动条件检查，报告写在系统临时目录，不会发起新对局。</p>
+<div class="snippet"><div class="cap"><span>PowerShell</span><button type="button" class="copy">复制</button></div><pre><code class="language-powershell">$report = Join-Path $env:TEMP ("NexGen-" + [guid]::NewGuid() + ".txt")
+Start-Process -FilePath '.\YURI\RA2AI.Game.exe' -WindowStyle Hidden -Wait -ArgumentList '--check-only','--report',('"' + $report + '"')
+Get-Content -LiteralPath $report -Encoding UTF8
+</code></pre>
+</div><p>看到 <code>PASS</code> 说明这次预检检查的文件、房间参数、地图路径和端口满足要求。它无法判断工作表里的策略对不对。遇到 <code>FAIL</code> 就先处理报告点名的问题。找不到 <code>spawn.ini</code> 先回大厅生成这一局的配置。</p>
+<h3 id="要请别人一起查时">要请别人一起查时</h3>
+<p>把下面几行填好，附同一局的日志、录像和修改过的相关行。只提供能分享的文件，先检查玩家名、本机路径等个人信息。</p>
+<div class="snippet"><div class="cap"><span>反馈模板</span><button type="button" class="copy">复制</button></div><pre><code class="language-text">游戏版本和核对码 =
+地图、模式、开局钱、关键房间选项 =
+电脑国家注册名、难度、位置 =
+改过的文件、页名、ID 或任务列 =
+原本应该发生什么 =
+实际发生了什么，最早在哪一帧或哪一步 =
+换回上一次正常配置后是否复现 =
+</code></pre>
+</div>
+</section></article>
+<footer><a href="#top">回到开头 ↑</a><a href="MOD接入说明.md">Markdown 源文档</a></footer>
+</main>
+</div>
+<script>const sheetData={"countries": [["美国", "Americans", "GDI"], ["韩国", "Alliance", "GDI"], ["法国", "French", "GDI"], ["德国", "Germans", "GDI"], ["英国", "British", "GDI"], ["利比亚", "Africans", "Nod"], ["伊拉克", "Arabs", "Nod"], ["古巴", "Confederation", "Nod"], ["苏俄", "Russians", "Nod"], ["尤里", "YuriCountry", "ThirdSide"]], "files": {"CounterProduction.xlsx": ["Rules", "Arabs", "Nod", "Miners", "YuriCountry", "GDI"], "CounterProduction_Hard.xlsx": ["Rules", "Default", "Miners"], "Defense.xlsx": ["Settings", "Arabs", "Nod", "YuriCountry", "GDI", "French"], "Defense_Hard.xlsx": ["Settings", "Default"], "DevMode.xlsx": ["Rules", "Arabs", "Nod", "Dictionary", "YuriCountry", "GDI", "Americans", "French", "Alliance", "SeaScoring"], "DevMode_Hard.xlsx": ["Default", "SeaScoring"], "Maneuver.xlsx": ["Maneuver", "Default", "Arabs", "Nod", "YuriCountry", "GDI", "French"], "Maneuver_Hard.xlsx": ["Maneuver", "Default"], "ModeSelect.xlsx": ["Arabs", "Nod", "Dictionary", "YuriCountry", "GDI", "French"], "ModeSelect_Hard.xlsx": ["Default"], "SpecialTasks.xlsx": ["Settings", "Arabs", "Nod", "YuriCountry", "GDI"], "SpecialTasks_Hard.xlsx": ["Settings", "Default"], "UnitScore.xlsx": ["Arabs", "Nod", "YuriCountry", "GDI", "French", "Passengers", "British", "Alliance"], "UnitScore_Hard.xlsx": ["Default", "Passengers"]}, "miners": {"CounterProduction.xlsx": [["Africans,Arabs,Confederation,Russians", "HARV"], ["YuriCountry", "SMIN"], ["British,French,Germans,Americans,Alliance", "CMIN"]], "CounterProduction_Hard.xlsx": []}};
+'use strict';
+const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
+const elem=(tag,s='',cls='')=>{let node=document.createElement(tag);node.textContent=s;if(cls)node.className=cls;return node};
+function cellWrap(t){for(const td of t.querySelectorAll('td')){const inner=elem('div','','cell');inner.append(...td.childNodes);td.append(inner)}}
+cellWrap($('article'));
+const registry=sheetData.countries, files=sheetData.files;
+const country=$('#country'),level=$('#level');
+registry.forEach(([name,id,side],i)=>country.add(new Option(name+' · '+id,i)));
+country.value='6';
+function choose(){
+ const idx=Number(country.value),[name,id,side]=registry[idx],hard=level.value==='Hard';
+ const list=['ModeSelect','DevMode','UnitScore','CounterProduction','Maneuver','Defense','SpecialTasks'];
+ const names=['开局','发展','生产','对策','立回','防御','任务'];
+ const table=elem('table');
+ const hr=table.createTHead().insertRow(),body=table.createTBody(),heads=['用途','打开 YURI 里的文件','先查哪页'];
+ heads.forEach(n=>hr.append(elem('th',n)));
+ let extra='';
+ list.forEach((b,i)=>{
+   const special=b+'_'+level.value+'.xlsx',fn=files[special]?special:b+'.xlsx',pages=files[fn];
+   const has=s=>pages.includes(s);
+   const chosen=[id,side,'Default'].find(has);
+   let guide=chosen||'未找到';
+   if(i===3){
+     const miner=sheetData.miners[fn].find(x=>x[0].split(',').includes(id));
+     extra=miner?'补矿车看 Miners 页，当前车型为 '+miner[1]+'。':'Miners 页只有表头，不下常规补车订单。';
+     if(hard)guide+='（只有表头）';
+   }
+   if(i===4&&chosen!=='Default'&&has('Default'))guide+='，缺的单位再查 Default';
+   if(i>4)guide=['Default',side,id].filter(has).join(' → ');
+   const tr=body.insertRow(),link=elem('a',fn);
+   link.setAttribute('href','YURI/'+fn);link.setAttribute('title','YURI/'+fn);
+   [names[i],link,guide].forEach((value,j)=>{const node=tr.insertCell();node.dataset.key=heads[j];node.append(value)});
+ });
+ cellWrap(table);
+ const grid=elem('div','','grid');grid.append(table);
+ const summary=elem('p',name+'　'+id+' / '+side+'　大厅序号 '+idx,'what');
+ const note=elem('p',extra+(hard?' 此档使用七本独立专表。':' 箭头表示逐层合并，后面的同名项覆盖前面的。'));
+ $('#result').replaceChildren(summary,grid,note);
+}
+choose();country.onchange=level.onchange=choose;
+const all=$$('article section'),links=$$('.index'),nav=$('nav');
+let last=-1,raf=0;
+function indicate(){
+ raf=0;let current=0;
+ all.slice(1).forEach((s,i)=>{if(s.getBoundingClientRect().top<127)current=i});
+ if(current===last)return;
+ last=current;
+ links.forEach((e,i)=>{if(current===i)e.setAttribute('aria-current','location');else e.removeAttribute('aria-current')});
+ const a=links[current],rail=$('#rail');
+ if(rail.clientWidth&&a.clientHeight&&document.activeElement!==$('#query')){
+  const y=a.offsetTop-rail.scrollTop;
+  if(y<8||y+a.clientHeight>rail.clientHeight-8)rail.scrollTop=Math.max(0,a.offsetTop-rail.clientHeight*.48);
+ }
+}
+window.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(indicate)},{passive:true});indicate();
+function menu(open){
+ document.body.classList.toggle('open',open);
+ $('#menu').setAttribute('aria-expanded',String(open));$('#menu').setAttribute('aria-label',open?'收起目录':'展开目录');
+ if(open){last=-1;indicate()}
+}
+$('#menu').onclick=()=>menu(!document.body.classList.contains('open'));
+$('#shade').onclick=()=>menu(false);
+$$('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>menu(false)));
+$('#print').onclick=()=>window.print();
+const query=$('#query'),hits=$('#hits');
+const clean=s=>s.replace(/\s+/g,' ').trim();
+let passages=$$('article h2,article h3,article p,article li,article tbody tr,article pre').filter(e=>!e.closest('.lookup')).map((e,i)=>{
+ if(!e.id)e.id='read-'+i;
+ const s=e.closest('section'),h=s.querySelector('h2');
+ const raw=e.tagName==='TR'?[...e.cells].map(x=>x.textContent).join(' '):e.textContent;
+ return {e,title:h?h.textContent:'开始',text:clean(raw)};
+});
+function search(){
+ const q=query.value.trim().toLowerCase();
+ nav.hidden=!!q;hits.hidden=!q;hits.replaceChildren();
+ if(!q){last=-1;indicate();return}
+ $('#rail').scrollTop=0;
+ const pool=passages.filter(r=>r.text.toLowerCase().includes(q));
+ let cap=pool.length>60?'，显示前 60 处':'';
+ hits.append(elem('div',pool.length?('找到 '+pool.length+' 处'+cap):'没有找到。可以换成单位 ID 或文件名。'));
+ for(const row of pool.slice(0,60)){
+   const i=row.text.toLowerCase().indexOf(q),a=elem('a'),p=elem('span');
+   a.href='#'+row.e.id;
+   p.append((i>17?'…':'')+row.text.slice(Math.max(0,i-17),i),elem('mark',row.text.slice(i,i+q.length)),row.text.slice(i+q.length,i+q.length+37)+(row.text.length>i+q.length+37?'…':''));
+   a.append(elem('strong',row.title.replace(/^(\d\d)/,'$1 ')),p);
+   a.onclick=(event)=>{event.preventDefault();menu(false);row.e.scrollIntoView({block:'center'});row.e.classList.remove('found');void row.e.offsetWidth;row.e.classList.add('found')};
+   hits.append(a);
+ }
+}
+query.oninput=search;
+query.onkeydown=e=>{if(e.key==='Enter'&&hits.querySelector('a'))hits.querySelector('a').click()};
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){if(query.value){query.value='';search()}else menu(false)}
+});
+const checks=$$('.tasks input'),key='nexgen-guide-0101-rush-checks';
+function tally(){
+ const value=checks.filter(x=>x.checked).length;
+ $('#count').textContent='已核对 '+value+' / '+checks.length+' 项';
+ $('#tally').textContent=value+' / '+checks.length;
+ $('progress').value=value;
+ try{localStorage.setItem(key,JSON.stringify(checks.map(x=>x.checked)))}catch{}
+}
+try{const state=JSON.parse(localStorage.getItem(key));if(Array.isArray(state))checks.forEach((c,i)=>c.checked=state[i]===true)}catch{}
+checks.forEach(c=>c.onchange=tally);tally();
+$('#clear').onclick=()=>{checks.forEach(c=>c.checked=false);tally()};
+$$('.copy').forEach(btn=>btn.onclick=async()=>{
+ const code=btn.closest('.snippet').querySelector('pre');
+ const txt=code.textContent.trimEnd();let ok=false;
+ try{await navigator.clipboard.writeText(txt);ok=true}catch{
+  const selection=getSelection(),r=document.createRange();r.selectNodeContents(code);
+  selection.removeAllRanges();selection.addRange(r);
+  try{ok=document.execCommand('copy')}catch{}
+  if(ok)selection.removeAllRanges();
+ }
+ btn.textContent=ok?'已复制':'请手动复制';setTimeout(()=>btn.textContent='复制',1600);
+});
+</script>
+</body>
+</html>

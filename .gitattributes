@@ -1,0 +1,7 @@
+# Keep published bytes stable for file verification on Windows and Linux.
+* -text
+*.xlsx binary
+*.png binary
+*.ico binary
+*.gz binary
+*.sh text eol=lf

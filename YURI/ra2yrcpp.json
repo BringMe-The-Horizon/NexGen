@@ -1,0 +1,6 @@
+{
+  "port": 14521,
+  "allowedHostsRegex": "^127\\.0\\.0\\.1$",
+  "logFilename": "ra2yrcpp.log",
+  "recordFilename": "record.pb.gz"
+}
